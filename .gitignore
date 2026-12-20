@@ -1,0 +1,7 @@
+# Cluster credentials and plain secrets never belong here.
+kubeconfig*
+*.kubeconfig
+k3s.yaml
+*.secret.yaml
+*-secret.yaml
+.env
