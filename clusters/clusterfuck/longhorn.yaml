@@ -1,0 +1,36 @@
+# Argo CD Application. Applied once by hand to register the app. The manifests
+# come from the Longhorn chart, so there is nothing under apps/ for it.
+# Each node needs open-iscsi first (homelab-ansible, role longhorn_node).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: longhorn
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://charts.longhorn.io
+    chart: longhorn
+    targetRevision: 1.13.1
+    helm:
+      valuesObject:
+        persistence:
+          # local-path stays the default; a claim asks for "longhorn" by name.
+          defaultClass: false
+          # One copy on each of the two nodes.
+          defaultClassReplicaCount: 2
+        defaultSettings:
+          defaultReplicaCount: 2
+        # Helm's upgrade check job does not work under Argo CD.
+        preUpgradeChecker:
+          jobEnabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: longhorn-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
