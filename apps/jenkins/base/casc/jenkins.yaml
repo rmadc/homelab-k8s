@@ -1,0 +1,83 @@
+# Jenkins Configuration as Code. This file is the whole setup: change it here,
+# never in the web interface (the next restart would undo the change).
+# ${ADMIN_PASSWORD} and ${GITHUB_TOKEN} come from the Secret `jenkins-secrets`.
+jenkins:
+  systemMessage: "Configured by code in homelab-k8s. Changes made here in the web interface are lost on restart."
+  # The controller runs no builds. Every build gets its own pod.
+  numExecutors: 0
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${ADMIN_PASSWORD}
+  authorizationStrategy: loggedInUsersCanDoAnything
+  clouds:
+    - kubernetes:
+        name: k3s
+        namespace: jenkins
+        # Agents reach the controller inside the cluster, over WebSocket.
+        jenkinsUrl: http://jenkins.jenkins.svc.cluster.local:8080
+        webSocket: true
+        # At most two build pods at once, so builds cannot starve other apps.
+        containerCapStr: "2"
+        templates:
+          - name: practice
+            # Same label as the old Docker agent, so the Jenkinsfile is unchanged.
+            label: practice
+            nodeUsageMode: EXCLUSIVE
+            idleMinutes: 0
+            containers:
+              - name: jnlp
+                # Stock agent for now. The image with the lint and scan tools
+                # replaces it once CI builds that image.
+                image: jenkins/inbound-agent:3396.ve02b_5cde31b_2-5-jdk21
+                workingDir: /home/jenkins/agent
+                resourceRequestCpu: 250m
+                resourceRequestMemory: 512Mi
+                resourceLimitCpu: 1500m
+                resourceLimitMemory: 1536Mi
+unclassified:
+  location:
+    # The address GitHub links to from a pull request check.
+    url: http://jenkins.ra.mad/
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: github-token
+              username: rmadc
+              password: ${GITHUB_TOKEN}
+jobs:
+  - script: >
+      multibranchPipelineJob('hello-github') {
+        branchSources {
+          branchSource {
+            source {
+              github {
+                id('nixos-config')
+                repoOwner('rmadc')
+                repository('nixos-config')
+                repositoryUrl('https://github.com/rmadc/nixos-config.git')
+                configuredByUrl(false)
+                credentialsId('github-token')
+                traits {
+                  gitHubBranchDiscovery { strategyId(1) }
+                  gitHubPullRequestDiscovery { strategyId(1) }
+                }
+              }
+            }
+          }
+        }
+        factory {
+          workflowBranchProjectFactory { scriptPath('containers/jenkins/Jenkinsfile') }
+        }
+        orphanedItemStrategy {
+          discardOldItems { numToKeep(20) }
+        }
+        triggers {
+          periodicFolderTrigger { interval('2m') }
+        }
+      }
