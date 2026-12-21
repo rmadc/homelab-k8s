@@ -1,5 +1,5 @@
 # Argo CD Application. Applied once by hand to register the app; after that,
-# Argo CD keeps the cluster in line with apps/jenkins/overlays/test.
+# Argo CD keeps the cluster in line with apps/jenkins/overlays/clusterfuck.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://github.com/rmadc/homelab-k8s.git
     targetRevision: main
-    path: apps/jenkins/overlays/test
+    path: apps/jenkins/overlays/clusterfuck
   destination:
     server: https://kubernetes.default.svc
     namespace: jenkins

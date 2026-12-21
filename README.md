@@ -12,16 +12,14 @@ reasons are in the Nexus Audio repository, `docs/delivery-plan.md`.
 apps/
   <name>/                one directory per app
     base/                the manifests every environment shares
-    overlays/test/       what differs on the test cluster
-    overlays/prod/       what differs on the production cluster
+    overlays/<cluster>/  what differs on that cluster
 clusters/
-  test/                  Argo CD Applications for the test cluster (naked)
-  prod/                  Argo CD Applications for the production cluster
+  clusterfuck/           Argo CD Applications for the one cluster there is so far
 platform/                shared pieces that apps depend on, added when needed
 ```
 
 Each Argo CD Application points at one path, for example
-`apps/nexus/overlays/prod`. A change under another app's directory does not
+`apps/jenkins/overlays/clusterfuck`. A change under another app's directory does not
 touch it. Manifests are plain Kubernetes YAML, built with Kustomize.
 
 ## Rules
@@ -30,6 +28,5 @@ touch it. Manifests are plain Kubernetes YAML, built with Kustomize.
   encrypted (Sealed Secrets or SOPS) or live only in the cluster.
 - Images are referenced by commit hash, never `latest`. A release is a change to
   the `images:` entry in an overlay's `kustomization.yaml`.
-- `main` is protected. Changes arrive by pull request. Test overlays may merge
-  automatically after CI; production overlays need a manual merge and a manual
-  sync in Argo CD.
+- `main` is protected. Changes arrive by pull request. Production apps will
+  need a manual merge and a manual sync in Argo CD.

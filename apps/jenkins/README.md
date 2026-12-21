@@ -1,6 +1,6 @@
 # Jenkins
 
-Jenkins controller on the test cluster (naked), reachable at
+Jenkins controller on the clusterfuck cluster, reachable at
 `http://jenkins.ra.mad`. Everything is defined in this directory: the
 configuration is code, and no setting is made in the web interface.
 
@@ -34,7 +34,7 @@ Secrets or SOPS later.
 ## Register with Argo CD (once)
 
 ```sh
-kubectl apply -f clusters/test/jenkins.yaml
+kubectl apply -f clusters/clusterfuck/jenkins.yaml
 ```
 
 ## To do
