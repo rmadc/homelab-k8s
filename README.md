@@ -3,7 +3,7 @@
 Kubernetes manifests for the home lab. Argo CD watches this repository and
 applies what is in it. Nothing here is applied by hand.
 
-Status: skeleton. Apps defined so far: `jenkins`. The plan, the order of work and the
+Status: skeleton. Apps defined so far: `jenkins`, `headlamp`, `kubeview`. The plan, the order of work and the
 reasons are in the Nexus Audio repository, `docs/delivery-plan.md`.
 
 ## Layout

@@ -1,0 +1,18 @@
+# Traefik is the ingress controller that k3s ships with.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kubeview
+  namespace: kubeview
+spec:
+  rules:
+    - host: kubeview.ra.mad
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kubeview
+                port:
+                  name: http
