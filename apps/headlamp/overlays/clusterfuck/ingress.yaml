@@ -1,0 +1,18 @@
+# Traefik is the ingress controller that k3s ships with.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: headlamp
+  namespace: headlamp
+spec:
+  rules:
+    - host: headlamp.ra.mad
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: headlamp
+                port:
+                  name: http
