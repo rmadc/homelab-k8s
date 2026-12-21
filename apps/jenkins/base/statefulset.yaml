@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: jenkins
+spec:
+  serviceName: jenkins
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: jenkins
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: jenkins
+    spec:
+      serviceAccountName: jenkins
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        # Installs the plugins listed in plugins.txt into the data volume.
+        - name: plugins
+          image: jenkins/jenkins:2.580.2-lts-jdk21
+          command:
+            - jenkins-plugin-cli
+            - --plugin-file=/config/plugins.txt
+            - --plugin-download-directory=/var/jenkins_home/plugins
+          volumeMounts:
+            - name: home
+              mountPath: /var/jenkins_home
+            - name: plugins-list
+              mountPath: /config
+      containers:
+        - name: jenkins
+          image: jenkins/jenkins:2.580.2-lts-jdk21
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: JAVA_OPTS
+              value: -Xms256m -Xmx1g -Djenkins.install.runSetupWizard=false
+            - name: CASC_JENKINS_CONFIG
+              value: /config/jenkins.yaml
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: jenkins-secrets
+                  key: admin-password
+            - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: jenkins-secrets
+                  key: github-token
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 1536Mi
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /login
+              port: http
+            initialDelaySeconds: 120
+            periodSeconds: 20
+            failureThreshold: 6
+          volumeMounts:
+            - name: home
+              mountPath: /var/jenkins_home
+            - name: casc
+              mountPath: /config
+      volumes:
+        - name: plugins-list
+          configMap:
+            name: jenkins-plugins
+        - name: casc
+          configMap:
+            name: jenkins-casc
+  # One volume for jobs, build history and credentials. The k3s default class
+  # keeps it on the node's disk and deletes it if the claim is deleted.
+  volumeClaimTemplates:
+    - metadata:
+        name: home
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi

@@ -1,0 +1,12 @@
+# Plugins installed when the controller starts. Plugin IDs from memory: the
+# installer fails loudly on an unknown ID. Versions are not pinned yet; pin
+# them from the first successful start (see README).
+configuration-as-code
+job-dsl
+kubernetes
+workflow-aggregator
+git
+github-branch-source
+credentials-binding
+plain-credentials
+timestamper
