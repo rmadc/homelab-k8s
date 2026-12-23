@@ -10,6 +10,11 @@ Register once: `kubectl apply -f clusters/clusterfuck/prometheus.yaml`.
 Add it to `overlays/clusterfuck/prometheus.yml` and merge. No restart is needed.
 The machine's firewall must let in both cluster nodes.
 
+## Collect something new
+
+Only the metrics listed in `prometheus.yml` are kept, about 40 per machine and 10
+per program. Add a rule there to keep more. What was not kept cannot be recovered.
+
 ## Look
 
 It has no login, so it is reachable only inside the cluster for now. From a
@@ -23,6 +28,6 @@ Then open http://localhost:9090/targets.
 
 ## Limits
 
-- Samples are kept for 15 days or 8 GB, whichever comes first.
+- Samples are kept for one year or 8 GB, whichever comes first.
 - The volume has a copy on each node, but no backup.
 - If the whole cluster is down, nothing here can report it.
