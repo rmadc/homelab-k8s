@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: monitoring
+
+resources:
+  - ../../base
+
+# A fixed name, unlike the other apps: Prometheus reloads the file by itself, so
+# a new target needs no restart. It ignores a broken file and keeps the old one.
+configMapGenerator:
+  - name: prometheus-config
+    files:
+      - prometheus.yml
+    options:
+      disableNameSuffixHash: true
