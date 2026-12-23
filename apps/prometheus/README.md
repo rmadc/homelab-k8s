@@ -3,7 +3,7 @@
 Metrics of the homelab machines. It runs in the cluster so that it keeps
 collecting while INTELi7 sleeps. Namespace `monitoring`.
 
-Register once: `kubectl apply -f clusters/clusterfuck/prometheus.yaml`.
+Registered by the root app from `clusters/clusterfuck/prometheus.yaml`.
 
 ## Add a machine
 

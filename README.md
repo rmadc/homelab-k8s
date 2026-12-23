@@ -3,6 +3,10 @@
 Kubernetes manifests for the home lab. Argo CD watches this repository and
 applies what is in it. Nothing here is applied by hand.
 
+The root application (`bootstrap/root.yaml`) watches `clusters/clusterfuck/`,
+so adding an app there is a merge. homelab-ansible installs Argo CD and applies
+the root; that is the only step from outside git.
+
 Status: skeleton. Apps defined so far: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`. The plan, the order of work and the
 reasons are in the Nexus Audio repository, `docs/delivery-plan.md`.
 
@@ -13,6 +17,8 @@ apps/
   <name>/                one directory per app
     base/                the manifests every environment shares
     overlays/<cluster>/  what differs on that cluster
+bootstrap/
+  root.yaml            the application that registers the others
 clusters/
   clusterfuck/           Argo CD Applications for the one cluster there is so far
 platform/                shared pieces that apps depend on, added when needed

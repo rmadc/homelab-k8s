@@ -1,4 +1,4 @@
-# Argo CD Application. Applied once by hand to register the app. The manifests
+# Argo CD Application, registered by the root app. The manifests
 # come from the Longhorn chart, so there is nothing under apps/ for it.
 # Each node needs open-iscsi first (homelab-ansible, role longhorn_node).
 apiVersion: argoproj.io/v1alpha1

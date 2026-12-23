@@ -31,11 +31,9 @@ The token needs Contents (read), Pull requests (read) and Commit statuses
 (read and write) on `rmadc/nixos-config`. Replace this step with Sealed
 Secrets or SOPS later.
 
-## Register with Argo CD (once)
+## Registration
 
-```sh
-kubectl apply -f clusters/clusterfuck/jenkins.yaml
-```
+The root app registers it from `clusters/clusterfuck/jenkins.yaml`.
 
 ## To do
 
