@@ -1,0 +1,42 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Real machines. Each runs node_exporter on port 9100. Its firewall must let in
+  # both cluster nodes; the nodes themselves must also let in the pod network.
+  - job_name: machines
+    static_configs:
+      - targets: ["192.168.1.81:9100"]
+        labels:
+          host: octopi
+      - targets: ["192.168.1.43:9100"]
+        labels:
+          host: RAPTOP
+      - targets: ["192.168.1.48:9100"]
+        labels:
+          host: naked
+      - targets: ["192.168.1.52:9100"]
+        labels:
+          host: candy
+      - targets: ["192.168.1.50:9100"]
+        labels:
+          host: pitufa
+
+  # Windows PCs, windows_exporter on port 9182.
+  - job_name: windows
+    static_configs:
+      - targets: ["192.168.1.37:9182"]
+        labels:
+          host: INTEL
+      - targets: ["192.168.1.38:9182"]
+        labels:
+          host: THINKPAD
+
+  # The log store on INTELi7. Down whenever that PC sleeps.
+  - job_name: loki
+    static_configs:
+      - targets: ["192.168.1.37:3100"]
