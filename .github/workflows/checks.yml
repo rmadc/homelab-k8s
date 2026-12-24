@@ -1,0 +1,41 @@
+# The same checks as the Jenkinsfile, calling the same scripts. Nothing here deploys.
+# Jobs run side by side unless one "needs" another.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # plain: Makes sure the settings files are written correctly.
+  yaml:
+    name: YAML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh ci/yaml.sh
+
+  # plain: Puts together the instructions for the cluster, to see that nothing is missing.
+  manifests:
+    name: Manifests render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh ci/manifests.sh
+
+  # plain: Checks the settings of the tool that keeps an eye on the cluster.
+  prometheus:
+    name: Prometheus config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The runner does not ship promtool, so take it out of the Prometheus image.
+      - run: |
+          id=$(docker create prom/prometheus)
+          sudo docker cp "$id":/bin/promtool /usr/local/bin/promtool
+          docker rm "$id"
+      - run: sh ci/prometheus.sh
