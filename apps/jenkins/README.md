@@ -37,6 +37,28 @@ Secrets or SOPS later.
 kubectl apply -f clusters/clusterfuck/jenkins.yaml
 ```
 
+## Planned: every repository, with no job to add
+
+Decided, not yet written into `casc/jenkins.yaml`, which still defines the
+single `hello-github` job.
+
+- One **Organization Folder** for the `rmadc` account replaces the per-repository
+  jobs. Any repository with a `Jenkinsfile` in its root is picked up; no list of
+  names. The folder is defined as code, like the rest of this setup (Job DSL
+  `organizationFolder`; not yet tried).
+- Forks are skipped, and pull requests from strangers are not run.
+- The GitHub token covers **all repositories** of the account, or a new one
+  stays invisible.
+- `nixos-config` moves its `Jenkinsfile` from `containers/jenkins/` to the root,
+  so no repository needs its own path. Move it at the same time as the job that
+  reads it, or its required check never reports.
+- Both Jenkins instances would report a check of the same name. Turn off the
+  jobs of the Docker Jenkins when this one takes over.
+- The developer portal (`homelab-backstage`) reads only top-level jobs today.
+  Teach it to look inside the folder before the switch.
+
+Until then the Docker Jenkins stays as it is.
+
 ## To do
 
 - Pin the plugin versions in `plugins.txt` from the first successful start.
