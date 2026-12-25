@@ -1,0 +1,25 @@
+# The one Application that is applied from outside git, by homelab-ansible
+# (playbooks/naked.yml) right after it installs Argo CD. It watches
+# clusters/clusterfuck/, so every Application file there is registered by
+# merging it.
+#
+# prune is off on purpose: deleting or renaming a file does not unregister the
+# app. Remove the Application yourself when you mean to.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rmadc/homelab-k8s.git
+    targetRevision: main
+    path: clusters/clusterfuck
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true

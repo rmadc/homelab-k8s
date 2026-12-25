@@ -1,4 +1,4 @@
-# Argo CD Application. Applied once by hand to register the app; after that,
+# Argo CD Application, registered by the root app (bootstrap/root.yaml).
 # Argo CD keeps the cluster in line with apps/jenkins/overlays/clusterfuck.
 apiVersion: argoproj.io/v1alpha1
 kind: Application

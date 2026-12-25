@@ -27,11 +27,22 @@ jenkins:
             label: practice
             nodeUsageMode: EXCLUSIVE
             idleMinutes: 0
+            # Builds go to candy when it can take them, and elsewhere if not.
+            yaml: |
+              spec:
+                affinity:
+                  nodeAffinity:
+                    preferredDuringSchedulingIgnoredDuringExecution:
+                      - weight: 100
+                        preference:
+                          matchExpressions:
+                            - key: kubernetes.io/hostname
+                              operator: In
+                              values: [candy]
             containers:
               - name: jnlp
-                # Stock agent for now. The image with the lint and scan tools
-                # replaces it once CI builds that image.
-                image: jenkins/inbound-agent:3396.ve02b_5cde31b_2-5-jdk21
+                # Built from ../../agent by CI; the tag is the commit.
+                image: ghcr.io/rmadc/jenkins-agent:1c57f49c08a5bcf43497dc2efdbbcd5e10b609bf
                 workingDir: /home/jenkins/agent
                 resourceRequestCpu: 250m
                 resourceRequestMemory: 512Mi
