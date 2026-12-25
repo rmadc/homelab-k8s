@@ -1,6 +1,7 @@
 # Jenkins Configuration as Code. This file is the whole setup: change it here,
 # never in the web interface (the next restart would undo the change).
-# ${ADMIN_PASSWORD} and ${GITHUB_TOKEN} come from the Secret `jenkins-secrets`.
+# ${ADMIN_PASSWORD}, ${PORTAL_PASSWORD} and ${GITHUB_TOKEN} come from the Secret
+# `jenkins-secrets`.
 jenkins:
   systemMessage: "Configured by code in homelab-k8s. Changes made here in the web interface are lost on restart."
   # The controller runs no builds. Every build gets its own pod.
@@ -11,7 +12,21 @@ jenkins:
       users:
         - id: admin
           password: ${ADMIN_PASSWORD}
-  authorizationStrategy: loggedInUsersCanDoAnything
+        # The developer portal (homelab-backstage). It may only look.
+        - id: portal
+          password: ${PORTAL_PASSWORD}
+  authorizationStrategy:
+    globalMatrix:
+      entries:
+        - user:
+            name: admin
+            permissions:
+              - Overall/Administer
+        - user:
+            name: portal
+            permissions:
+              - Overall/Read
+              - Job/Read
   clouds:
     - kubernetes:
         name: k3s

@@ -10,3 +10,6 @@ github-branch-source
 credentials-binding
 plain-credentials
 timestamper
+# Read-only users, and the stage results the developer portal shows.
+matrix-auth
+pipeline-graph-view

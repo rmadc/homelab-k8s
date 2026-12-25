@@ -47,6 +47,11 @@ spec:
                 secretKeyRef:
                   name: jenkins-secrets
                   key: admin-password
+            - name: PORTAL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: jenkins-secrets
+                  key: portal-password
             - name: GITHUB_TOKEN
               valueFrom:
                 secretKeyRef:

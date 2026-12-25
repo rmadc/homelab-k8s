@@ -21,6 +21,9 @@ configuration is code, and no setting is made in the web interface.
 The repository is public, so the two secrets live only in the cluster. Create
 them once; until they exist the pod stays in `CreateContainerConfigError`.
 
+The developer portal signs in as `portal`, which may only look. Its password is
+the key `portal-password`, added by `cluster-secrets.ps1` in homelab-backstage.
+
 ```sh
 kubectl -n jenkins create secret generic jenkins-secrets \
   --from-literal=admin-password='<choose one>' \
@@ -47,8 +50,7 @@ once-a-day timers on a folder as it creates it, and the second run replaces them
 ## Taking over from the Docker Jenkins
 
 Both report `continuous-integration/jenkins/pr-head`, so turn off its jobs once
-this one has built every repository. The developer portal (`homelab-backstage`)
-reads only top-level jobs and has to learn to look inside the folder first.
+this one has built every repository.
 
 ## To do
 
