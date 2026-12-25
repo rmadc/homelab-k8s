@@ -24,4 +24,4 @@ patches:
 # A release is a change of this tag: the commit of homelab-backstage that pre ran.
 images:
   - name: ghcr.io/rmadc/homelab-backstage
-    newTag: df090d882b9005e3be1ee7d2328e93b2e8d7504f
+    newTag: 45b398e70f3b013fbd8ec152df8b5396e5abc0a0
