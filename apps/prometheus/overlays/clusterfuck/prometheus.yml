@@ -103,10 +103,6 @@ scrape_configs:
       - targets: ["192.168.1.43:9100"]
         labels:
           host: RAPTOP
-      # Remove once it joins the cluster, or it is collected twice.
-      - targets: ["192.168.1.50:9100"]
-        labels:
-          host: pitufa
 
   # Windows PCs, windows_exporter on port 9182.
   - job_name: windows
