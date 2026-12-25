@@ -28,6 +28,12 @@ Each Argo CD Application points at one path, for example
 `apps/jenkins/overlays/clusterfuck`. A change under another app's directory does not
 touch it. Manifests are plain Kubernetes YAML, built with Kustomize.
 
+## Names
+
+Each app is at `<app>.clusterfuck.ra.mad`. That name and everything under it
+points at the cluster's floating address, so a new app needs no DNS record.
+Manifests name no machine: ask for a node label such as `builder`.
+
 ## Rules
 
 - No secrets in this repository. It is public. Real secrets are added later

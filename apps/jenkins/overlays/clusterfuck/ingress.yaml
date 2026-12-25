@@ -6,7 +6,7 @@ metadata:
   namespace: jenkins
 spec:
   rules:
-    - host: jenkins.ra.mad
+    - host: jenkins.clusterfuck.ra.mad
       http:
         paths:
           - path: /

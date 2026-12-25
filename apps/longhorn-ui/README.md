@@ -1,6 +1,6 @@
 # Longhorn UI
 
-https://longhorn.ra.mad, behind a password. A stopgap until there is single
+https://longhorn.clusterfuck.ra.mad, behind a password. A stopgap until there is single
 sign-on. Longhorn itself is `clusters/clusterfuck/longhorn.yaml`.
 
 Registered by the root app from `clusters/clusterfuck/longhorn-ui.yaml`.
