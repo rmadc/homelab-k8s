@@ -4,7 +4,8 @@ metadata:
   name: headlamp
   namespace: headlamp
 spec:
-  replicas: 1
+  # Two, on different nodes, so that one dying does not take the dashboard.
+  replicas: 2
   selector:
     matchLabels:
       app: headlamp
@@ -14,6 +15,16 @@ spec:
         app: headlamp
     spec:
       serviceAccountName: headlamp
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          # A node that takes no ordinary pods is not a place to count.
+          nodeTaintsPolicy: Honor
+          matchLabelKeys: [pod-template-hash]
+          labelSelector:
+            matchLabels:
+              app: headlamp
       containers:
         - name: headlamp
           image: ghcr.io/headlamp-k8s/headlamp:v0.46.0
