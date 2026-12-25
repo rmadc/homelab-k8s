@@ -83,13 +83,14 @@ spec:
         - name: casc
           configMap:
             name: jenkins-casc
-  # One volume for jobs, build history and credentials. The k3s default class
-  # keeps it on the node's disk and deletes it if the claim is deleted.
+  # One volume for jobs, build history and credentials, on Longhorn (a copy on
+  # two nodes). It is deleted if the claim is deleted.
   volumeClaimTemplates:
     - metadata:
         name: home
       spec:
         accessModes: ["ReadWriteOnce"]
+        storageClassName: longhorn
         resources:
           requests:
             storage: 5Gi
