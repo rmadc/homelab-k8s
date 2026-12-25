@@ -11,7 +11,7 @@ configuration is code, and no setting is made in the web interface.
   afterwards. At most two run at once. Builds ask for the label `practice`.
 - **Configuration:** `base/casc/jenkins.yaml` (Jenkins Configuration as Code)
   sets the admin user, the agent pod template, the GitHub credential and the
-  `hello-github` multibranch job.
+  `homelab` Organization Folder.
 - **Plugins:** `base/plugins.txt`, installed by an init container at start.
 - **Data:** one 5 Gi Longhorn volume holds job history and
   credentials. Deleting the volume claim deletes that data.
@@ -28,34 +28,27 @@ kubectl -n jenkins create secret generic jenkins-secrets \
 ```
 
 The token needs Contents (read), Pull requests (read) and Commit statuses
-(read and write) on `rmadc/nixos-config`. Replace this step with Sealed
-Secrets or SOPS later.
+(read and write) on all repositories of the account, or a new repository stays
+invisible. Replace this step with Sealed Secrets or SOPS later.
 
 ## Registration
 
 The root app registers it from `clusters/clusterfuck/jenkins.yaml`.
 
-## Planned: every repository, with no job to add
+## Which repositories are built
 
-Decided, not yet written into `casc/jenkins.yaml`, which still defines the
-single `hello-github` job.
+Every repository of the `rmadc` account with a `Jenkinsfile` in its root gets a
+pipeline under `homelab/`. There is no list to keep. Forks are skipped, and pull
+requests from forks are not run. Jenkins looks for changes every five minutes.
 
-- One **Organization Folder** for the `rmadc` account replaces the per-repository
-  jobs. Any repository with a `Jenkinsfile` in its root is picked up; no list of
-  names. The folder is defined as code, like the rest of this setup (Job DSL
-  `organizationFolder`; not yet tried).
-- Forks are skipped, and pull requests from strangers are not run.
-- The GitHub token covers **all repositories** of the account, or a new one
-  stays invisible.
-- `nixos-config` moves its `Jenkinsfile` from `containers/jenkins/` to the root,
-  so no repository needs its own path. Move it at the same time as the job that
-  reads it, or its required check never reports.
-- Both Jenkins instances would report a check of the same name. Turn off the
-  jobs of the Docker Jenkins when this one takes over.
-- The developer portal (`homelab-backstage`) reads only top-level jobs today.
-  Teach it to look inside the folder before the switch.
+The folder's script runs twice in `casc/jenkins.yaml` on purpose: Jenkins puts
+once-a-day timers on a folder as it creates it, and the second run replaces them.
 
-Until then the Docker Jenkins stays as it is.
+## Taking over from the Docker Jenkins
+
+Both report `continuous-integration/jenkins/pr-head`, so turn off its jobs once
+this one has built every repository. The developer portal (`homelab-backstage`)
+reads only top-level jobs and has to learn to look inside the folder first.
 
 ## To do
 
