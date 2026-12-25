@@ -44,7 +44,7 @@ jenkins:
             containers:
               - name: jnlp
                 # Built from ../../agent by CI; the tag is the commit.
-                image: ghcr.io/rmadc/jenkins-agent:1c57f49c08a5bcf43497dc2efdbbcd5e10b609bf
+                image: ghcr.io/rmadc/jenkins-agent:7bbe112e963320c81fa88f6250a97ad278265035
                 workingDir: /home/jenkins/agent
                 resourceRequestCpu: 250m
                 resourceRequestMemory: 512Mi
@@ -64,33 +64,44 @@ credentials:
               username: rmadc
               password: ${GITHUB_TOKEN}
 jobs:
-  - script: >
-      multibranchPipelineJob('hello-github') {
-        branchSources {
-          branchSource {
-            source {
-              github {
-                id('nixos-config')
-                repoOwner('rmadc')
-                repository('nixos-config')
-                repositoryUrl('https://github.com/rmadc/nixos-config.git')
-                configuredByUrl(false)
-                credentialsId('github-token')
-                traits {
-                  gitHubBranchDiscovery { strategyId(1) }
-                  gitHubPullRequestDiscovery { strategyId(1) }
-                }
-              }
+  # One folder for the whole account: every repository with a Jenkinsfile in its
+  # root gets its own pipeline, with no list to keep.
+  #
+  # Jenkins stamps its own once-a-day timers on a folder as it creates it, and
+  # leaves them alone when it updates one. So the script runs twice.
+  - script: &homelab-folder |
+      organizationFolder('homelab') {
+        description('Every repository of rmadc with a Jenkinsfile in its root.')
+        organizations {
+          github {
+            repoOwner('rmadc')
+            apiUri('https://api.github.com')
+            credentialsId('github-token')
+            traits {
+              gitHubBranchDiscovery { strategyId(1) }
+              // The pull request's own commit, so that the check is named
+              // continuous-integration/jenkins/pr-head.
+              gitHubPullRequestDiscovery { strategyId(2) }
+              gitHubExcludeForkedRepositories()
             }
           }
         }
-        factory {
-          workflowBranchProjectFactory { scriptPath('containers/jenkins/Jenkinsfile') }
+        projectFactories {
+          workflowMultiBranchProjectFactory { scriptPath('Jenkinsfile') }
         }
         orphanedItemStrategy {
           discardOldItems { numToKeep(20) }
         }
+        // Look for new commits every five minutes: the folder for new
+        // repositories, and each pipeline inside it for new commits.
         triggers {
-          periodicFolderTrigger { interval('2m') }
+          periodicFolderTrigger { interval('5m') }
+        }
+        configure { folder ->
+          def child = folder / 'properties' / 'jenkins.branch.OrganizationChildTriggersProperty' /
+              'templates' / 'com.cloudbees.hudson.plugins.folder.computed.PeriodicFolderTrigger'
+          (child / 'spec').setValue('H/5 * * * *')
+          (child / 'interval').setValue('300000')
         }
       }
+  - script: *homelab-folder
