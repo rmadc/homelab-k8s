@@ -7,7 +7,7 @@ The root application (`bootstrap/root.yaml`) watches `clusters/clusterfuck/`,
 so adding an app there is a merge. homelab-ansible installs Argo CD and applies
 the root; that is the only step from outside git.
 
-Status: skeleton. Apps defined so far: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`. The plan, the order of work and the
+Status: skeleton. Apps defined so far: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`, `backstage`. The plan, the order of work and the
 reasons are in the Nexus Audio repository, `docs/delivery-plan.md`.
 
 ## Layout
@@ -40,5 +40,6 @@ Manifests name no machine: ask for a node label such as `builder`.
   encrypted (Sealed Secrets or SOPS) or live only in the cluster.
 - Images are referenced by commit hash, never `latest`. A release is a change to
   the `images:` entry in an overlay's `kustomization.yaml`.
-- `main` is protected. Changes arrive by pull request. Production apps will
-  need a manual merge and a manual sync in Argo CD.
+  (The Backstage portal works this way, and its merge is applied at once.)
+- `main` is protected. Changes arrive by pull request. Production apps are
+  merged by hand; that merge is the decision, and Argo CD then applies it.

@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - ingress.yaml
+
+# The portal's own address, which differs on every cluster.
+patches:
+  - target:
+      kind: Deployment
+      name: backstage
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: APP_CONFIG_app_baseUrl, value: "https://backstage.clusterfuck.ra.mad"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: APP_CONFIG_backend_baseUrl, value: "https://backstage.clusterfuck.ra.mad"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: APP_CONFIG_backend_cors_origin, value: "https://backstage.clusterfuck.ra.mad"}
+
+# A release is a change of this tag: the commit of homelab-backstage that pre ran.
+images:
+  - name: ghcr.io/rmadc/homelab-backstage
+    newTag: df090d882b9005e3be1ee7d2328e93b2e8d7504f

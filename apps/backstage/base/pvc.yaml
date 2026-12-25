@@ -1,0 +1,12 @@
+# The portal's settings, such as column widths. Everything else it collects
+# again at every start.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: settings
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
