@@ -2,7 +2,7 @@
 
 Cluster dashboard, https://headlamp.ra.mad. Read-only.
 
-Register once: `kubectl apply -f clusters/clusterfuck/headlamp.yaml`.
+Registered by the root app from `clusters/clusterfuck/headlamp.yaml`.
 
 Get a login token (valid 30 days):
 
