@@ -21,7 +21,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.middlewares: longhorn-system-longhorn-ui-auth@kubernetescrd
 spec:
   rules:
-    - host: longhorn.ra.mad
+    - host: longhorn.clusterfuck.ra.mad
       http:
         paths:
           - path: /

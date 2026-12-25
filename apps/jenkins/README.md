@@ -1,7 +1,7 @@
 # Jenkins
 
 Jenkins controller on the clusterfuck cluster, reachable at
-`http://jenkins.ra.mad`. Everything is defined in this directory: the
+`http://jenkins.clusterfuck.ra.mad`. Everything is defined in this directory: the
 configuration is code, and no setting is made in the web interface.
 
 ## How it works

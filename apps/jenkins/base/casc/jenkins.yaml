@@ -27,7 +27,9 @@ jenkins:
             label: practice
             nodeUsageMode: EXCLUSIVE
             idleMinutes: 0
-            # Builds go to candy when it can take them, and elsewhere if not.
+            # Builds go to a builder node when one can take them, and elsewhere
+            # if not. homelab-ansible labels the builders; Kubernetes labels each
+            # node's architecture (kubernetes.io/arch) by itself.
             yaml: |
               spec:
                 affinity:
@@ -36,9 +38,9 @@ jenkins:
                       - weight: 100
                         preference:
                           matchExpressions:
-                            - key: kubernetes.io/hostname
+                            - key: builder
                               operator: In
-                              values: [candy]
+                              values: ["true"]
             containers:
               - name: jnlp
                 # Built from ../../agent by CI; the tag is the commit.
@@ -51,7 +53,7 @@ jenkins:
 unclassified:
   location:
     # The address GitHub links to from a pull request check.
-    url: http://jenkins.ra.mad/
+    url: http://jenkins.clusterfuck.ra.mad/
 credentials:
   system:
     domainCredentials:

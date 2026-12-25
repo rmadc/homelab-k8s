@@ -6,7 +6,7 @@ metadata:
   namespace: headlamp
 spec:
   rules:
-    - host: headlamp.ra.mad
+    - host: headlamp.clusterfuck.ra.mad
       http:
         paths:
           - path: /

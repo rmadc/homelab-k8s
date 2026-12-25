@@ -1,6 +1,6 @@
 # Headlamp
 
-Cluster dashboard, https://headlamp.ra.mad. Read-only.
+Cluster dashboard, https://headlamp.clusterfuck.ra.mad. Read-only.
 
 Registered by the root app from `clusters/clusterfuck/headlamp.yaml`.
 
