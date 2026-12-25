@@ -13,8 +13,8 @@ spec:
       labels:
         app.kubernetes.io/name: prometheus
     spec:
-      # Prometheus does not talk to the Kubernetes API.
-      automountServiceAccountToken: false
+      # Lets it ask Kubernetes for the list of nodes, and nothing else.
+      serviceAccountName: prometheus
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534

@@ -12,7 +12,9 @@ scrape_configs:
       - targets: ["localhost:9090"]
 
   # Real machines. Each runs node_exporter on port 9100. Its firewall must let in
-  # both cluster nodes; the nodes themselves must also let in the pod network.
+  # every cluster node; the nodes themselves must also let in the pod network.
+  # Cluster nodes are found by asking Kubernetes. Only the machines outside the
+  # cluster are listed by hand.
   - job_name: machines
     # Only what answers "what is wrong with this machine?". Each rule marks what
     # to keep. To collect something new, add a rule.
@@ -83,6 +85,17 @@ scrape_configs:
         action: keep
       - regex: __tmp_keep
         action: labeldrop
+    kubernetes_sd_configs:
+      - role: node
+    # These only match discovered nodes: the listed machines have no such labels.
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_node_address_InternalIP]
+        regex: (.+)
+        target_label: __address__
+        replacement: ${1}:9100
+      - source_labels: [__meta_kubernetes_node_name]
+        regex: (.+)
+        target_label: host
     static_configs:
       - targets: ["192.168.1.81:9100"]
         labels:
@@ -90,12 +103,7 @@ scrape_configs:
       - targets: ["192.168.1.43:9100"]
         labels:
           host: RAPTOP
-      - targets: ["192.168.1.48:9100"]
-        labels:
-          host: naked
-      - targets: ["192.168.1.52:9100"]
-        labels:
-          host: candy
+      # Remove once it joins the cluster, or it is collected twice.
       - targets: ["192.168.1.50:9100"]
         labels:
           host: pitufa

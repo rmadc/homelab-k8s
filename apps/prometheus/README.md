@@ -7,8 +7,9 @@ Registered by the root app from `clusters/clusterfuck/prometheus.yaml`.
 
 ## Add a machine
 
-Add it to `overlays/clusterfuck/prometheus.yml` and merge. No restart is needed.
-The machine's firewall must let in both cluster nodes.
+A cluster node is found by itself. For a machine outside the cluster, add it to
+`overlays/clusterfuck/prometheus.yml` and merge. No restart is needed. Either
+way the machine's firewall must let in every cluster node.
 
 ## Collect something new
 
