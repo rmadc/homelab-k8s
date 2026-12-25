@@ -65,7 +65,7 @@ credentials:
               password: ${GITHUB_TOKEN}
 jobs:
   - script: >
-      multibranchPipelineJob('hello-github') {
+      multibranchPipelineJob('nixos-config') {
         branchSources {
           branchSource {
             source {

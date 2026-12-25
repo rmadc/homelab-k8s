@@ -11,7 +11,7 @@ configuration is code, and no setting is made in the web interface.
   afterwards. At most two run at once. Builds ask for the label `practice`.
 - **Configuration:** `base/casc/jenkins.yaml` (Jenkins Configuration as Code)
   sets the admin user, the agent pod template, the GitHub credential and the
-  `hello-github` multibranch job.
+  `nixos-config` multibranch job.
 - **Plugins:** `base/plugins.txt`, installed by an init container at start.
 - **Data:** one 5 Gi Longhorn volume holds job history and
   credentials. Deleting the volume claim deletes that data.
@@ -38,7 +38,7 @@ The root app registers it from `clusters/clusterfuck/jenkins.yaml`.
 ## Planned: every repository, with no job to add
 
 Decided, not yet written into `casc/jenkins.yaml`, which still defines the
-single `hello-github` job.
+single `nixos-config` job.
 
 - One **Organization Folder** for the `rmadc` account replaces the per-repository
   jobs. Any repository with a `Jenkinsfile` in its root is picked up; no list of
