@@ -1,0 +1,50 @@
+# What Prometheus needs in other namespaces to reach the programs it watches.
+apiVersion: v1
+kind: Service
+metadata:
+  name: traefik-metrics
+  namespace: kube-system
+spec:
+  selector:
+    app.kubernetes.io/name: traefik
+  ports:
+    - name: metrics
+      port: 9100
+      targetPort: metrics
+---
+# No cluster address: the name lists every Longhorn manager pod.
+apiVersion: v1
+kind: Service
+metadata:
+  name: longhorn-metrics
+  namespace: longhorn-system
+spec:
+  clusterIP: None
+  selector:
+    app: longhorn-manager
+  ports:
+    - name: manager
+      port: 9500
+      targetPort: manager
+---
+# Longhorn lets in only its own pods. This adds the Prometheus pod, on one port.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prometheus
+  namespace: longhorn-system
+spec:
+  podSelector:
+    matchLabels:
+      app: longhorn-manager
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - port: manager

@@ -7,8 +7,14 @@ Registered by the root app from `clusters/clusterfuck/prometheus.yaml`.
 
 ## Add a machine
 
-Add it to `overlays/clusterfuck/prometheus.yml` and merge. No restart is needed.
-The machine's firewall must let in both cluster nodes.
+A cluster node is found by itself. For a machine outside the cluster, add it to
+`overlays/clusterfuck/prometheus.yml` and merge. No restart is needed. Either
+way the machine's firewall must let in every cluster node.
+
+## Collect something new
+
+Only the metrics listed in `prometheus.yml` are kept, about 40 per machine and 10
+per program. Add a rule there to keep more. What was not kept cannot be recovered.
 
 ## Look
 
@@ -23,6 +29,6 @@ Then open http://localhost:9090/targets.
 
 ## Limits
 
-- Samples are kept for 15 days or 8 GB, whichever comes first.
+- Samples are kept for one year or 8 GB, whichever comes first.
 - The volume has a copy on each node, but no backup.
 - If the whole cluster is down, nothing here can report it.
