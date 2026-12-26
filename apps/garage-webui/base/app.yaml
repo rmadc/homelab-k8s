@@ -29,7 +29,7 @@ spec:
           env:
             - name: S3_REGION
               value: garage
-            # Made by scripts/garage-webui-secret.ps1, never in Git. The token
+            # Written by homelab-ansible (role garage), never in Git. The token
             # controls the whole store; the login is what keeps it from the
             # network, so both are required.
             - name: API_ADMIN_KEY

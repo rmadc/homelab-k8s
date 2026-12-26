@@ -5,17 +5,19 @@ objects. It runs in the cluster at `http://garage.clusterfuck.ra.mad` and keeps
 nothing of its own. If the cluster is down, Garage still runs; only this page is
 gone.
 
-## Before it starts
+## Its Secret
 
-1. Run Semaphore's `cluster` job, so that Garage's admin API is on.
-2. Make the secret, once. It reads the admin token from pitufa and asks you to
-   choose a password for the user `admin`. It needs Docker on this PC.
+Semaphore's `cluster` job (homelab-ansible, role garage) turns on Garage's admin
+API and writes the Secret: the admin token, and a login for the user `admin`. It
+makes the password up on the first run. Read it once and keep it in a password
+manager:
 
-   ```powershell
-   pwsh .\scripts\garage-webui-secret.ps1
-   ```
+```powershell
+ssh pitufa 'sudo cat /etc/garage/webui.password'
+```
 
-Until then the pod waits in `CreateContainerConfigError`.
+Until the job has run, the pod waits in `CreateContainerConfigError`. After
+rebuilding the cluster, run the job again: the login stays the same.
 
 ## Know
 
