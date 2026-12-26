@@ -7,7 +7,7 @@ The root application (`bootstrap/root.yaml`) watches `clusters/clusterfuck/`,
 so adding an app there is a merge. homelab-ansible installs Argo CD and applies
 the root; that is the only step from outside git.
 
-Status: skeleton. Apps defined so far: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`, `backstage`. The plan, the order of work and the
+Status: skeleton. Apps defined so far: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`, `backstage`, `cloudflared`. The plan, the order of work and the
 reasons are in the Nexus Audio repository, `docs/delivery-plan.md`.
 
 ## Layout
