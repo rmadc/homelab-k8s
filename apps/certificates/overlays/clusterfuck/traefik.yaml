@@ -1,0 +1,26 @@
+# One certificate for every app behind Traefik. Both Traefik pods read the same
+# Secret. The TLSStore must be called "default" to apply to all ingresses.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: home-wildcard
+  namespace: kube-system
+spec:
+  secretName: home-wildcard-tls
+  dnsNames:
+    - clusterfuck.ra.mad
+    - "*.clusterfuck.ra.mad"
+  duration: 2160h
+  renewBefore: 720h
+  issuerRef:
+    kind: ClusterIssuer
+    name: home
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: kube-system
+spec:
+  defaultCertificate:
+    secretName: home-wildcard-tls

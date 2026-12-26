@@ -1,5 +1,5 @@
 # Argo CD Application, registered by the root app (bootstrap/root.yaml).
-# Issues certificates inside the cluster. Rancher needs it for its own HTTPS.
+# Fetches certificates and renews them before they expire.
 # The manifests come from the cert-manager chart.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
