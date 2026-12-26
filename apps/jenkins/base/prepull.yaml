@@ -1,6 +1,6 @@
 # Keeps this app's images on every node, so that a restart or a move to another
 # node does not wait for a download. Each init container pulls one image and
-# exits. An image changed in the app must change here too: ci/manifests.sh
+# exits. An image changed in ../values.yaml must change here too: ci/manifests.sh
 # fails if the two differ.
 apiVersion: apps/v1
 kind: DaemonSet
@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: controller
-          image: jenkins/jenkins:2.580.2-lts-jdk21
+          image: ghcr.io/rmadc/jenkins-controller:bc122e0593332cf555a76fd684645a8ea4e4b630
           command: ["true"]
           resources: &small
             requests: {cpu: 10m, memory: 16Mi}
@@ -38,6 +38,11 @@ spec:
             capabilities: {drop: ["ALL"]}
         - name: agent
           image: ghcr.io/rmadc/jenkins-agent:7bbe112e963320c81fa88f6250a97ad278265035
+          command: ["true"]
+          resources: *small
+          securityContext: *locked
+        - name: config-reload
+          image: docker.io/kiwigrid/k8s-sidecar:2.19.0
           command: ["true"]
           resources: *small
           securityContext: *locked

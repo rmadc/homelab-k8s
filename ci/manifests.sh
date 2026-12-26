@@ -3,6 +3,14 @@ set -eu
 git ls-files -- "apps/*/overlays/*/kustomization.yaml" | while read -r file; do
   echo "${file%/*}"
   rendered=$(kustomize build "${file%/*}")
+  # A Helm app keeps its images in values.yaml: the chart's split into registry,
+  # repository and tag, and any named whole inside the configuration.
+  app=${file%/overlays/*}
+  if [ -f "$app/values.yaml" ]; then
+    rendered="$rendered
+---
+$(awk '/^ *registry: /{g=$2} /^ *repository: /{r=$2} /^ *tag: /{print "image: " g "/" r ":" $2} /^ *image: ghcr/{print "image: " $NF}' "$app/values.yaml")"
+  fi
   # Where an app has a "prepull" DaemonSet, it must list the same images as the
   # app itself, including ones named inside configuration (Jenkins agents).
   printf '%s\n' "$rendered" | awk '

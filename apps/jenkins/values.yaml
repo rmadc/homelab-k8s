@@ -1,0 +1,218 @@
+# Values for the official Jenkins chart (charts.jenkins.io). The chart's version
+# is pinned in ../../clusters/clusterfuck/jenkins.yaml, the plugins in
+# controller/plugins.txt. This is the whole setup: change it here, never in the
+# web interface.
+
+controller:
+  image:
+    registry: ghcr.io
+    repository: rmadc/jenkins-controller
+    # Built from controller/ by CI; the tag is the commit.
+    tag: bc122e0593332cf555a76fd684645a8ea4e4b630
+  # The image holds the plugins: download nothing, and empty the data volume's
+  # plugin folder at each start so that the image's are the only ones.
+  installPlugins: false
+  overwritePlugins: true
+
+  javaOpts: -Xms256m -Xmx1g -Djenkins.install.runSetupWizard=false
+  resources:
+    requests:
+      cpu: 250m
+      memory: 768Mi
+    limits:
+      # No CPU limit: a slow start is worse than a busy one.
+      cpu: null
+      memory: 1536Mi
+
+  # Our own secret, made by hand on the cluster. The chart would otherwise make
+  # an admin password of its own, a new one at every Argo CD sync.
+  admin:
+    createSecret: false
+  containerEnv:
+    - name: ADMIN_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-secrets
+          key: admin-password
+    - name: PORTAL_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-secrets
+          key: portal-password
+    - name: GITHUB_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-secrets
+          key: github-token
+    - name: WEBHOOK_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-secrets
+          key: webhook-secret
+          optional: true
+
+  # Asks every two seconds while starting, so that "ready" follows the boot
+  # closely. The chart asks every ten.
+  probes:
+    startupProbe:
+      periodSeconds: 2
+      failureThreshold: 150
+
+  # Agents connect over WebSocket, on the web port.
+  agentListenerEnabled: false
+
+  sidecars:
+    # The chart's own reload of the configuration, without a restart.
+    configAutoReload:
+      enabled: true
+      image:
+        registry: docker.io
+        repository: kiwigrid/k8s-sidecar
+        tag: 2.19.0
+
+  JCasC:
+    # Only what is written below; none of the chart's own defaults.
+    defaultConfig: false
+    configScripts:
+      # Jenkins Configuration as Code. ${ADMIN_PASSWORD} and the like come from
+      # the Secret `jenkins-secrets`.
+      homelab: |
+        jenkins:
+          systemMessage: "Configured by code in homelab-k8s. Changes made here in the web interface are lost on restart."
+          # The controller runs no builds. Every build gets its own pod.
+          numExecutors: 0
+          securityRealm:
+            local:
+              allowsSignup: false
+              users:
+                - id: admin
+                  password: ${ADMIN_PASSWORD}
+                # The developer portal (homelab-backstage). It may only look.
+                - id: portal
+                  password: ${PORTAL_PASSWORD}
+          authorizationStrategy:
+            globalMatrix:
+              entries:
+                - user:
+                    name: admin
+                    permissions:
+                      - Overall/Administer
+                - user:
+                    name: portal
+                    permissions:
+                      - Overall/Read
+                      - Job/Read
+          clouds:
+            - kubernetes:
+                name: k3s
+                namespace: jenkins
+                # Agents reach the controller inside the cluster, over WebSocket.
+                jenkinsUrl: http://jenkins.jenkins.svc.cluster.local:8080
+                webSocket: true
+                # At most two build pods at once, so builds cannot starve other apps.
+                containerCapStr: "2"
+                templates:
+                  - name: practice
+                    # Same label as the old Docker agent, so the Jenkinsfile is unchanged.
+                    label: practice
+                    nodeUsageMode: EXCLUSIVE
+                    idleMinutes: 0
+                    # Builds go to a builder node when one can take them, and elsewhere
+                    # if not. homelab-ansible labels the builders; Kubernetes labels each
+                    # node's architecture (kubernetes.io/arch) by itself.
+                    yaml: |
+                      spec:
+                        affinity:
+                          nodeAffinity:
+                            preferredDuringSchedulingIgnoredDuringExecution:
+                              - weight: 100
+                                preference:
+                                  matchExpressions:
+                                    - key: builder
+                                      operator: In
+                                      values: ["true"]
+                    containers:
+                      - name: jnlp
+                        # Built from ../../agent by CI; the tag is the commit.
+                        image: ghcr.io/rmadc/jenkins-agent:7bbe112e963320c81fa88f6250a97ad278265035
+                        workingDir: /home/jenkins/agent
+                        resourceRequestCpu: 250m
+                        resourceRequestMemory: 512Mi
+                        resourceLimitCpu: 1500m
+                        resourceLimitMemory: 1536Mi
+        unclassified:
+          # GitHub signs each webhook with this; anything unsigned is refused.
+          gitHubPluginConfig:
+            hookSecretConfigs:
+              - credentialsId: github-webhook-secret
+                signatureAlgorithm: SHA256
+          location:
+            # The address GitHub links to from a pull request check.
+            url: http://jenkins.clusterfuck.ra.mad/
+        credentials:
+          system:
+            domainCredentials:
+              - credentials:
+                  - usernamePassword:
+                      scope: GLOBAL
+                      id: github-token
+                      username: rmadc
+                      password: ${GITHUB_TOKEN}
+                  - string:
+                      scope: GLOBAL
+                      id: github-webhook-secret
+                      # The default only covers the time before scripts/webhooks.ps1 runs.
+                      secret: ${WEBHOOK_SECRET:-not-set-yet}
+        jobs:
+          # One folder for the whole account: every repository with a Jenkinsfile in its
+          # root gets its own pipeline, with no list to keep.
+          #
+          # Jenkins stamps its own once-a-day timers on a folder as it creates it, and
+          # leaves them alone when it updates one. So the script runs twice.
+          - script: &homelab-folder |
+              organizationFolder('homelab') {
+                description('Every repository of rmadc with a Jenkinsfile in its root.')
+                organizations {
+                  github {
+                    repoOwner('rmadc')
+                    apiUri('https://api.github.com')
+                    credentialsId('github-token')
+                    traits {
+                      gitHubBranchDiscovery { strategyId(1) }
+                      // The pull request's own commit, so that the check is named
+                      // continuous-integration/jenkins/pr-head.
+                      gitHubPullRequestDiscovery { strategyId(2) }
+                      gitHubExcludeForkedRepositories()
+                    }
+                  }
+                }
+                projectFactories {
+                  workflowMultiBranchProjectFactory { scriptPath('Jenkinsfile') }
+                }
+                // A closed pull request or deleted branch goes at the next scan, with
+                // its build logs, so that the counts show only what is open.
+                orphanedItemStrategy {
+                  discardOldItems {}
+                }
+                // Look for new commits every five minutes: the folder for new
+                // repositories, and each pipeline inside it for new commits.
+                triggers {
+                  periodicFolderTrigger { interval('5m') }
+                }
+                configure { folder ->
+                  def child = folder / 'properties' / 'jenkins.branch.OrganizationChildTriggersProperty' /
+                      'templates' / 'com.cloudbees.hudson.plugins.folder.computed.PeriodicFolderTrigger'
+                  (child / 'spec').setValue('H/5 * * * *')
+                  (child / 'interval').setValue('300000')
+                }
+              }
+          - script: *homelab-folder
+
+# The build pod is defined in the configuration above, not by the chart.
+agent:
+  enabled: false
+
+persistence:
+  # The volume the hand-written StatefulSet made. It holds jobs, build history
+  # and credentials, and must survive.
+  existingClaim: home-jenkins-0
