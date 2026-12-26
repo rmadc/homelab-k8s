@@ -1,0 +1,19 @@
+# Traefik is the ingress controller that k3s ships with.
+# The "vault" service also reaches a sealed Vault, so the page can say so.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vault
+  namespace: vault
+spec:
+  rules:
+    - host: vault.clusterfuck.ra.mad
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vault
+                port:
+                  number: 8200
