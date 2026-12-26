@@ -63,6 +63,12 @@ vault write pki/intermediate/set-signed certificate=- >/dev/null <<'PEM'
 $pem
 PEM
 "@
+
+    # Vault dates what it signs 30 seconds back and refuses to start before its
+    # intermediate does. Wait before cert-manager is let in, or its first request
+    # fails and it does not try again for an hour.
+    Write-Host 'Waiting until the new intermediate can sign.'
+    Start-Sleep -Seconds 35
 }
 
 $null = Invoke-Vault @'
