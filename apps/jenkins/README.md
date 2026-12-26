@@ -18,7 +18,7 @@ configuration is code, and no setting is made in the web interface.
 - **Plugins:** `controller/plugins.txt`, baked into our controller image at exact
   versions. The data volume's plugin folder is emptied at every start, so a plugin
   installed in the web interface is gone at the next one.
-- **Data:** one 5 Gi Longhorn volume, claim `home-jenkins-0`, holds job history
+- **Data:** one 5 Gi Longhorn volume, claim `home-jenkins-0` (`base/pvc.yaml`), holds job history
   and credentials. Deleting the claim deletes that data.
 
 ## Changing the configuration

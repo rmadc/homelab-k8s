@@ -7,4 +7,5 @@ namespace: jenkins
 
 resources:
   - namespace.yaml
+  - pvc.yaml
   - prepull.yaml

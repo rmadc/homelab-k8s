@@ -1,0 +1,15 @@
+# Jenkins's data: jobs, build history and credentials. values.yaml tells the
+# chart to use this claim.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: home-jenkins-0
+  annotations:
+    # Never deleted by Argo CD, whether this file or the whole app goes.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi

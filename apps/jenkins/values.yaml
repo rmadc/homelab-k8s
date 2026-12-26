@@ -213,6 +213,5 @@ agent:
   enabled: false
 
 persistence:
-  # The volume the hand-written StatefulSet made. It holds jobs, build history
-  # and credentials, and must survive.
+  # Declared in base/pvc.yaml. The chart must not make one of its own.
   existingClaim: home-jenkins-0
