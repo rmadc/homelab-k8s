@@ -7,4 +7,5 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - deployment.yaml
+  - prepull.yaml
   - service.yaml

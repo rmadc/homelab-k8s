@@ -7,4 +7,5 @@ resources:
   - namespace.yaml
   - rbac.yaml
   - statefulset.yaml
+  - prepull.yaml
   - service.yaml
