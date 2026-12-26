@@ -1,0 +1,49 @@
+# Keeps this app's images on every node, so that a restart or a move to another
+# node does not wait for a download. Each init container pulls one image and
+# exits. An image changed in the app must change here too: ci/manifests.sh
+# fails if the two differ.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: prepull
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: prepull
+  # Nothing depends on these pods, so all nodes download at once.
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 100%
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: prepull
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: controller
+          image: jenkins/jenkins:2.580.2-lts-jdk21
+          command: ["true"]
+          resources: &small
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 64Mi}
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+        - name: agent
+          image: ghcr.io/rmadc/jenkins-agent:7bbe112e963320c81fa88f6250a97ad278265035
+          command: ["true"]
+          resources: *small
+          securityContext: *locked
+      containers:
+        # Does nothing but keep the pod running. k3s already has this image.
+        - name: wait
+          image: rancher/mirrored-pause:3.10.2
+          resources: *small
+          securityContext: *locked
