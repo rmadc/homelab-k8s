@@ -1,0 +1,29 @@
+# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Who signs (Vault) and what gets signed. See apps/certificates/README.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: certificates
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rmadc/homelab-k8s.git
+    targetRevision: main
+    path: apps/certificates/overlays/clusterfuck
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # These types only exist once cert-manager is in.
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

@@ -36,5 +36,4 @@ The chart does not restart the pod by itself. After an upgrade, delete
 
 - Backups. Longhorn's two copies are not one. Put no secret here that exists
   nowhere else until Raft snapshots go to storage outside the cluster.
-- A certificate from our own root (the PKI engine).
 - Auto-unseal.
