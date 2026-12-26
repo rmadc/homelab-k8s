@@ -7,5 +7,6 @@ resources:
   - namespace.yaml
   - rbac.yaml
   - statefulset.yaml
+  - kube-state-metrics.yaml
   - prepull.yaml
   - service.yaml

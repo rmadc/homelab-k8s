@@ -170,6 +170,17 @@ scrape_configs:
     static_configs:
       - targets: ["192.168.1.37:3100"]
 
+  # What Kubernetes thinks of its own objects. Its labels name the pod that is
+  # described, not the one answering, so they are kept as they are.
+  - job_name: kubernetes
+    honor_labels: true
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: kube_pod_status_phase|kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_(deployment_spec_replicas|deployment_status_replicas_available|statefulset_replicas|statefulset_status_replicas_ready|daemonset_status_desired_number_scheduled|daemonset_status_number_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase
+        action: keep
+    static_configs:
+      - targets: ["kube-state-metrics:8080"]
+
   # Argo CD: the state of each app is in the labels of argocd_app_info.
   - job_name: argocd
     metric_relabel_configs:

@@ -11,6 +11,12 @@ A cluster node is found by itself. For a machine outside the cluster, add it to
 `overlays/clusterfuck/prometheus.yml` and merge. No restart is needed. Either
 way the machine's firewall must let in every cluster node.
 
+## Kubernetes objects
+
+`base/kube-state-metrics.yaml` reports what Kubernetes knows about its own
+objects: restarts, stuck pods, missing copies, volumes not bound. Prometheus
+keeps a short list of them, under the job `kubernetes`.
+
 ## Collect something new
 
 Only the metrics listed in `prometheus.yml` are kept, about 40 per machine and 10
