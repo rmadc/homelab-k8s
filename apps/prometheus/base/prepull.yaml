@@ -36,6 +36,12 @@ spec:
           securityContext: &locked
             allowPrivilegeEscalation: false
             capabilities: {drop: ["ALL"]}
+        # This image has no shell and no "true", so ask the program its version.
+        - name: kube-state-metrics
+          image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0
+          command: ["/kube-state-metrics", "version"]
+          resources: *small
+          securityContext: *locked
       containers:
         # Does nothing but keep the pod running. k3s already has this image.
         - name: wait
