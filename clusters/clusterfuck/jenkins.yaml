@@ -1,5 +1,6 @@
 # Argo CD Application, registered by the root app (bootstrap/root.yaml).
-# Argo CD keeps the cluster in line with apps/jenkins/overlays/clusterfuck.
+# Jenkins is the official chart with apps/jenkins/values.yaml, plus what
+# apps/jenkins/overlays/clusterfuck adds (namespace, ingress, image pre-pull).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -7,10 +8,20 @@ metadata:
   namespace: argocd
 spec:
   project: default
-  source:
-    repoURL: https://github.com/rmadc/homelab-k8s.git
-    targetRevision: main
-    path: apps/jenkins/overlays/clusterfuck
+  sources:
+    - repoURL: https://charts.jenkins.io
+      chart: jenkins
+      targetRevision: 5.15.26
+      helm:
+        releaseName: jenkins
+        # The chart's test pod is not part of the app.
+        skipTests: true
+        valueFiles:
+          - $values/apps/jenkins/values.yaml
+    - repoURL: https://github.com/rmadc/homelab-k8s.git
+      targetRevision: main
+      ref: values
+      path: apps/jenkins/overlays/clusterfuck
   destination:
     server: https://kubernetes.default.svc
     namespace: jenkins

@@ -1,5 +1,5 @@
 # The build pod's image: the Jenkins agent plus the tools the pipeline needs.
-# Built by .github/workflows/jenkins-agent.yml; casc/jenkins.yaml pins it.
+# Built by .github/workflows/jenkins-agent.yml; ../values.yaml pins it.
 # Alloy is copied from its release image to check the Alloy configs.
 FROM grafana/alloy:v1.22.0 AS alloy
 # Trivy is copied from its release image to scan the container images.

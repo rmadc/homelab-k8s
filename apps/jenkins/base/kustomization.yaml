@@ -1,3 +1,5 @@
+# What the chart does not make. Jenkins itself comes from the official chart, with
+# ../values.yaml.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -5,17 +7,4 @@ namespace: jenkins
 
 resources:
   - namespace.yaml
-  - rbac.yaml
-  - statefulset.yaml
   - prepull.yaml
-  - service.yaml
-
-# The config files become ConfigMaps. Kustomize adds a hash to each name, so a
-# change to a file restarts the controller with the new configuration.
-configMapGenerator:
-  - name: jenkins-casc
-    files:
-      - casc/jenkins.yaml
-  - name: jenkins-plugins
-    files:
-      - plugins.txt
