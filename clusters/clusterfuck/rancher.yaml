@@ -1,0 +1,42 @@
+# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# The manifests come from the Rancher chart. See apps/rancher/README.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rancher
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://releases.rancher.com/server-charts/stable
+    chart: rancher
+    targetRevision: 2.16.0
+    helm:
+      valuesObject:
+        hostname: rancher.clusterfuck.ra.mad
+        # One on each node that takes ordinary pods (pitufa does not).
+        replicas: 2
+        # Reserved, so the scheduler knows what Rancher costs. No limit.
+        resources:
+          requests:
+            cpu: 250m
+            memory: 1Gi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cattle-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      # The Issuer's type only exists once cert-manager is in.
+      - SkipDryRunOnMissingResource=true
+    # Both apps are registered at once; keep trying until cert-manager is up.
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
