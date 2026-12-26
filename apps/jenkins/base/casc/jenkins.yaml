@@ -104,8 +104,10 @@ jobs:
         projectFactories {
           workflowMultiBranchProjectFactory { scriptPath('Jenkinsfile') }
         }
+        // A closed pull request or deleted branch goes at the next scan, with
+        // its build logs, so that the counts show only what is open.
         orphanedItemStrategy {
-          discardOldItems { numToKeep(20) }
+          discardOldItems {}
         }
         // Look for new commits every five minutes: the folder for new
         // repositories, and each pipeline inside it for new commits.
