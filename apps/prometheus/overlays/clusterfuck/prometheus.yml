@@ -170,14 +170,22 @@ scrape_configs:
     static_configs:
       - targets: ["192.168.1.37:3100"]
 
-  # What Kubernetes thinks of its own objects. Its labels name the pod that is
-  # described, not the one answering, so they are kept as they are.
+  # What Kubernetes thinks of its own objects, problems only: what is restarting,
+  # stuck or missing. Its labels name the object described, not the program
+  # answering, so they are kept as they are.
   - job_name: kubernetes
     honor_labels: true
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: kube_pod_status_phase|kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_(deployment_spec_replicas|deployment_status_replicas_available|statefulset_replicas|statefulset_status_replicas_ready|daemonset_status_desired_number_scheduled|daemonset_status_number_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase
+        regex: kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase
         action: keep
+      # Of each node condition and volume, only the one answer that says it all.
+      - source_labels: [__name__, status]
+        regex: kube_node_status_condition;(false|unknown)
+        action: drop
+      - source_labels: [__name__, phase]
+        regex: kube_persistentvolumeclaim_status_phase;(Pending|Lost)
+        action: drop
     static_configs:
       - targets: ["kube-state-metrics:8080"]
 
