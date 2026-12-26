@@ -41,6 +41,19 @@ Changing policies, logins or engines takes a root token. Once the login works,
 the root token can be revoked; three unseal keys make a new one with
 `vault operator generate-root`.
 
+## Secrets for apps
+
+Once per Vault, with a root token:
+
+```powershell
+pwsh .\scripts\vault-app-secrets.ps1
+```
+
+After that an app needs nothing from an administrator. Put its values at
+`secret/<namespace>` with your own login, and give the app a ServiceAccount
+`vault-reader`, a SecretStore with the role `app` and an ExternalSecret; see
+`apps/garage-webui/base/secret.yaml`.
+
 ## Upgrades
 
 The chart does not restart the pod by itself. After an upgrade, delete

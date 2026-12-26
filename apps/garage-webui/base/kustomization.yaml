@@ -6,3 +6,4 @@ namespace: garage-webui
 resources:
   - namespace.yaml
   - app.yaml
+  - secret.yaml

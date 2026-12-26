@@ -1,16 +1,18 @@
 #Requires -Version 7.4
 <#
-Makes the secret of the Garage web page: Garage's admin token, read from the
-machine that runs Garage, and a login for the user you name. Safe to run again,
-to change the password. Nothing is shown, stored on this PC or passed as an
-argument.
+Puts the secret of the Garage web page into Vault, at secret/garage-webui:
+Garage's admin token, read from the machine that runs Garage, and a login for
+the user you name. External Secrets copies it into the cluster. Safe to run
+again, to change the password. Nothing is shown, stored on this PC or passed as
+an argument.
 
   pwsh .\scripts\garage-webui-secret.ps1
 #>
 param(
     [string]$User = 'admin',
     [string]$GarageHost = 'pitufa',
-    [string]$Node = 'naked'
+    # Runs a shell script, piped into it, where "vault" works.
+    [scriptblock]$Shell = { $input | ssh -o BatchMode=yes naked 'sudo -n k3s kubectl -n vault exec -i vault-0 -- sh -s' }
 )
 $ErrorActionPreference = 'Stop'
 
@@ -23,21 +25,17 @@ if ($password.Length -lt 8) { throw 'Use at least 8 characters.' }
 # bcrypt, through htpasswd in a container. The password goes in on its input.
 $login = $password | docker run --rm -i httpd:alpine htpasswd -niBC 10 $User
 if ($LASTEXITCODE) { throw 'htpasswd failed. Is Docker running?' }
-$login = ($login | Where-Object { $_ })[0].Trim()
+# htpasswd ends with an empty line. @() keeps a single line a list, so that [0]
+# is the line and not its first letter.
+$login = @($login | Where-Object { $_ })[0].Trim()
 
-$manifest = @{
-    apiVersion = 'v1'
-    kind       = 'List'
-    items      = @(
-        @{ apiVersion = 'v1'; kind = 'Namespace'; metadata = @{ name = 'garage-webui' } }
-        @{
-            apiVersion = 'v1'; kind = 'Secret'
-            metadata   = @{ name = 'garage-webui-secrets'; namespace = 'garage-webui' }
-            stringData = @{ 'admin-token' = $token; login = $login }
-        }
-    )
-} | ConvertTo-Json -Depth 5 -Compress
-$manifest | ssh $Node 'sudo k3s kubectl apply -f -'
-if ($LASTEXITCODE) { throw 'The cluster did not take the secret.' }
-# A running page reads the secret only when it starts.
-ssh $Node 'sudo k3s kubectl -n garage-webui rollout restart deployment garage-webui 2>/dev/null || true'
+$json = @{ 'admin-token' = "$token".Trim(); login = $login } | ConvertTo-Json -Compress
+
+. "$PSScriptRoot\lib\Invoke-Vault.ps1"
+
+$null = Invoke-Vault @"
+vault kv put secret/garage-webui - >/dev/null <<'JSON'
+$json
+JSON
+"@
+Write-Host 'Stored. The cluster picks it up within five minutes.'
