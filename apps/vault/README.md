@@ -27,6 +27,20 @@ kubectl -n vault exec -it vault-0 -- vault operator unseal
 Use this and not the web page: until Vault has a trusted certificate, keys
 typed there cross the network unprotected.
 
+## Log in
+
+https://vault.clusterfuck.ra.mad, method **Username**. Make or reset the login
+with the root token (Vault unsealed, `vault-pki.ps1` already run):
+
+```powershell
+pwsh .\scripts\vault-login.ps1
+```
+
+It can use secrets under `secret/`, make certificates and read the settings.
+Changing policies, logins or engines takes a root token. Once the login works,
+the root token can be revoked; three unseal keys make a new one with
+`vault operator generate-root`.
+
 ## Upgrades
 
 The chart does not restart the pod by itself. After an upgrade, delete
