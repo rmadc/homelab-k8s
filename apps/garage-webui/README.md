@@ -1,7 +1,7 @@
 # Garage web page
 
 A look into Garage, the S3 store on pitufa: its health, buckets, keys and
-objects. It runs in the cluster at `http://garage.clusterfuck.ra.mad` and keeps
+objects. It runs in the cluster at `https://garage.clusterfuck.ra.mad` and keeps
 nothing of its own. If the cluster is down, Garage still runs; only this page is
 gone.
 
@@ -22,5 +22,4 @@ rebuilding the cluster, run the job again: the login stays the same.
 ## Know
 
 - The page can change and delete anything in Garage.
-- It is served over plain HTTP, like the other apps: the password crosses the home
-  network unencrypted.
+- Traefik sends http on to https (homelab-ansible), with the home CA's certificate.

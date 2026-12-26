@@ -148,7 +148,7 @@ controller:
                 signatureAlgorithm: SHA256
           location:
             # The address GitHub links to from a pull request check.
-            url: http://jenkins.clusterfuck.ra.mad/
+            url: https://jenkins.clusterfuck.ra.mad/
         credentials:
           system:
             domainCredentials:
