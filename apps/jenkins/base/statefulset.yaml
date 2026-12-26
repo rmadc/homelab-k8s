@@ -57,6 +57,12 @@ spec:
                 secretKeyRef:
                   name: jenkins-secrets
                   key: github-token
+            - name: WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: jenkins-secrets
+                  key: webhook-secret
+                  optional: true
           resources:
             requests:
               cpu: 250m

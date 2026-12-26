@@ -66,6 +66,11 @@ jenkins:
                 resourceLimitCpu: 1500m
                 resourceLimitMemory: 1536Mi
 unclassified:
+  # GitHub signs each webhook with this; anything unsigned is refused.
+  gitHubPluginConfig:
+    hookSecretConfigs:
+      - credentialsId: github-webhook-secret
+        signatureAlgorithm: SHA256
   location:
     # The address GitHub links to from a pull request check.
     url: http://jenkins.clusterfuck.ra.mad/
@@ -78,6 +83,11 @@ credentials:
               id: github-token
               username: rmadc
               password: ${GITHUB_TOKEN}
+          - string:
+              scope: GLOBAL
+              id: github-webhook-secret
+              # The default only covers the time before scripts/webhooks.ps1 runs.
+              secret: ${WEBHOOK_SECRET:-not-set-yet}
 jobs:
   # One folder for the whole account: every repository with a Jenkinsfile in its
   # root gets its own pipeline, with no list to keep.
