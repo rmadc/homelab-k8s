@@ -18,9 +18,9 @@
     - nexus-audio:
         - abbr: NA
           href: https://github.com/rmadc/nexus-audio
-    - nixos-config:
+    - homelab-nixos:
         - abbr: NC
-          href: https://github.com/rmadc/nixos-config
+          href: https://github.com/rmadc/homelab-nixos
 - Docs:
     - Grafana Loki:
         - abbr: LK
