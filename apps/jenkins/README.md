@@ -11,7 +11,7 @@ configuration is code, and no setting is made in the web interface.
   `overlays/clusterfuck` adds the namespace, the ingress and the image pre-pull.
 - **Controller:** one StatefulSet pod. It runs no builds.
 - **Agents:** the Kubernetes plugin creates one pod per build and deletes it
-  afterwards. At most two run at once. Builds ask for the label `practice`.
+  afterwards. One runs at a time. Builds ask for the label `practice`.
 - **Configuration:** Jenkins Configuration as Code, under
   `controller.JCasC.configScripts` in `values.yaml`: the users, the agent pod
   template, the GitHub credential and the `homelab` Organization Folder.

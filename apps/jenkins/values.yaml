@@ -109,8 +109,9 @@ controller:
                 # Agents reach the controller inside the cluster, over WebSocket.
                 jenkinsUrl: http://jenkins.jenkins.svc.cluster.local:8080
                 webSocket: true
-                # At most two build pods at once, so builds cannot starve other apps.
-                containerCapStr: "2"
+                # One build pod at a time: two, next to the controller, ran candy out
+                # of memory and took the node down.
+                containerCapStr: "1"
                 templates:
                   - name: practice
                     # Same label as the old Docker agent, so the Jenkinsfile is unchanged.
