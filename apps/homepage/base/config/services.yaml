@@ -343,13 +343,13 @@
               - field: pushed_at
                 label: Last push
                 format: relativeDate
-      - nixos-config:
+      - homelab-nixos:
           icon: si-nixos
-          href: https://github.com/rmadc/nixos-config
+          href: https://github.com/rmadc/homelab-nixos
           description: Machines, containers, observability
           widget:
             type: customapi
-            url: https://api.github.com/repos/rmadc/nixos-config
+            url: https://api.github.com/repos/rmadc/homelab-nixos
             refreshInterval: 300000
             headers:
               User-Agent: homepage
