@@ -46,8 +46,7 @@ the root token can be revoked; three unseal keys make a new one with
 The chart does not restart the pod by itself. After an upgrade, delete
 `vault-0`, then unseal.
 
-## Not done yet
+## Limits
 
-- Backups. Longhorn's two copies are not one. Put no secret here that exists
-  nowhere else until Raft snapshots go to storage outside the cluster.
-- Auto-unseal.
+There are no backups. Longhorn's two copies are not one, so put no secret here
+that exists nowhere else.
