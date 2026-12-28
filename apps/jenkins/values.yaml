@@ -109,9 +109,9 @@ controller:
                 # Agents reach the controller inside the cluster, over WebSocket.
                 jenkinsUrl: http://jenkins.jenkins.svc.cluster.local:8080
                 webSocket: true
-                # One build pod at a time: two, next to the controller, ran candy out
-                # of memory and took the node down.
-                containerCapStr: "1"
+                # At most two build pods at once. A node short of memory evicts one
+                # (homelab-ansible, the kubelet settings).
+                containerCapStr: "2"
                 templates:
                   - name: practice
                     # Same label as the old Docker agent, so the Jenkinsfile is unchanged.
