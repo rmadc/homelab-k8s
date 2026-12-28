@@ -35,6 +35,8 @@ spec:
                   key: admin-password
             - name: GF_SERVER_ROOT_URL
               value: https://grafana.clusterfuck.ra.mad
+            - name: GF_USERS_DEFAULT_THEME
+              value: light
             - name: GF_USERS_ALLOW_SIGN_UP
               value: "false"
             - name: GF_ANALYTICS_REPORTING_ENABLED
