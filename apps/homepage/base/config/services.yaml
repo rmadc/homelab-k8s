@@ -1,5 +1,5 @@
 # Cards of the start page. Machine cards read the cluster's Prometheus, log
-# cards read Loki on INTELi7, which answers only while that PC is awake.
+# cards read its Loki.
 
 - Nexus Audio:
       - HOME:
@@ -29,11 +29,11 @@
                 format: number
       - Log volume:
           icon: mdi-text-box-search-outline
-          href: https://grafana.192-168-1-37.nip.io/d/nexus-log-health
+          href: https://grafana.clusterfuck.ra.mad/d/nexus-log-health
           description: Adapter and renderer lines, last hour
           widget:
             type: customapi
-            url: 'http://192.168.1.37:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bhost%3D~%22.%2B%22%7D%5B1h%5D%29%29'
+            url: 'http://loki.monitoring:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bhost%3D~%22.%2B%22%7D%5B1h%5D%29%29'
             refreshInterval: 30000
             method: GET
             mappings:
@@ -42,11 +42,11 @@
                 format: number
       - Song start SLO:
           icon: mdi-timer-sand
-          href: https://grafana.192-168-1-37.nip.io/d/nexus-start-slo
+          href: https://grafana.clusterfuck.ra.mad/d/nexus-start-slo
           description: Starts ready within 3 s, 7 days
           widget:
             type: customapi
-            url: 'http://192.168.1.37:3100/loki/api/v1/query?query=100%20%2A%20sum%28count_over_time%28%7Brole%3D%22adapter%22%7D%20%7C%3D%20%22%5C%22action%5C%22%3A%5C%22prepare%5C%22%2C%5C%22ms%5C%22%3A%22%20%7C%20regexp%20%60%22action%22%3A%22prepare%22%2C%22ms%22%3A%28%3FP%3Cms%3E%5Cd%2B%29%60%20%7C%20ms%20%3C%3D%203000%20%5B7d%5D%29%29%20%2F%20sum%28count_over_time%28%7Brole%3D%22adapter%22%7D%20%7C%3D%20%22%5C%22action%5C%22%3A%5C%22prepare%5C%22%2C%5C%22ms%5C%22%3A%22%20%5B7d%5D%29%29'
+            url: 'http://loki.monitoring:3100/loki/api/v1/query?query=100%20%2A%20sum%28count_over_time%28%7Brole%3D%22adapter%22%7D%20%7C%3D%20%22%5C%22action%5C%22%3A%5C%22prepare%5C%22%2C%5C%22ms%5C%22%3A%22%20%7C%20regexp%20%60%22action%22%3A%22prepare%22%2C%22ms%22%3A%28%3FP%3Cms%3E%5Cd%2B%29%60%20%7C%20ms%20%3C%3D%203000%20%5B7d%5D%29%29%20%2F%20sum%28count_over_time%28%7Brole%3D%22adapter%22%7D%20%7C%3D%20%22%5C%22action%5C%22%3A%5C%22prepare%5C%22%2C%5C%22ms%5C%22%3A%22%20%5B7d%5D%29%29'
             refreshInterval: 30000
             method: GET
             mappings:
@@ -55,11 +55,11 @@
                 format: number
       - Errors (1 h):
           icon: mdi-alert-circle-outline
-          href: https://grafana.192-168-1-37.nip.io/d/nexus-log-health
+          href: https://grafana.clusterfuck.ra.mad/d/nexus-log-health
           description: Error lines in all logs, last hour
           widget:
             type: customapi
-            url: 'http://192.168.1.37:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bhost%3D~%22.%2B%22%7D%20%7C~%20%22%28%3Fi%29error%7Cfail%7Cexception%7Cfatal%22%20%5B1h%5D%29%29%20or%20vector%280%29'
+            url: 'http://loki.monitoring:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Bhost%3D~%22.%2B%22%7D%20%7C~%20%22%28%3Fi%29error%7Cfail%7Cexception%7Cfatal%22%20%5B1h%5D%29%29%20or%20vector%280%29'
             refreshInterval: 30000
             method: GET
             mappings:
@@ -68,12 +68,12 @@
                 format: number
       - Song store:
           icon: mdi-database-music
-          href: https://grafana.192-168-1-37.nip.io/d/nexus-log-health
+          href: https://grafana.clusterfuck.ra.mad/d/nexus-log-health
           description: Cached songs on octopi
           siteMonitor: http://192.168.1.81:32130/health
           widget:
             type: customapi
-            url: 'http://192.168.1.37:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Brole%3D%22song-store%22%7D%20%7C%3D%20%22cached%22%20%5B30d%5D%29%29'
+            url: 'http://loki.monitoring:3100/loki/api/v1/query?query=sum%28count_over_time%28%7Brole%3D%22song-store%22%7D%20%7C%3D%20%22cached%22%20%5B30d%5D%29%29'
             refreshInterval: 60000
             mappings:
               - field: data.result.0.value.1
@@ -274,16 +274,27 @@
 - Observability:
       - Grafana:
           icon: grafana
-          href: https://grafana.192-168-1-37.nip.io/
+          href: https://grafana.clusterfuck.ra.mad/
           description: Dashboards and alerts
-      - Loki:
-          icon: loki
-          href: http://192.168.1.37:3100/ready
-          description: Log store, 30 days
-          siteMonitor: http://192.168.1.37:3100/loki/api/v1/labels
+          siteMonitor: http://grafana.monitoring:3000/api/health
           widget:
             type: customapi
-            url: 'http://192.168.1.37:3100/loki/api/v1/query?query=count%28count_over_time%28%7Bhost%3D~%22.%2B%22%7D%5B24h%5D%29%29'
+            url: http://grafana.monitoring:3000/api/health
+            mappings:
+              - field: version
+                label: Version
+                format: text
+              - field: database
+                label: Database
+                format: text
+      - Loki:
+          icon: loki
+          href: https://grafana.clusterfuck.ra.mad/explore
+          description: Log store, 30 days
+          siteMonitor: http://loki.monitoring:3100/loki/api/v1/labels
+          widget:
+            type: customapi
+            url: 'http://loki.monitoring:3100/loki/api/v1/query?query=count%28count_over_time%28%7Bhost%3D~%22.%2B%22%7D%5B24h%5D%29%29'
             mappings:
               - field: data.result.0.value.1
                 label: Streams, 24 h
