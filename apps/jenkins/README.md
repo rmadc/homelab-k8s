@@ -108,7 +108,3 @@ sudo sh volume-handoff.sh <namespace>
 
 A restart on the same node took from 50 to 90 seconds. The chart's
 `config-reload-init` container alone takes about 8 of them.
-
-## To do
-
-- Back up the data volume.

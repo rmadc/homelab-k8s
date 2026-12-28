@@ -103,6 +103,9 @@ scrape_configs:
       - targets: ["192.168.1.43:9100"]
         labels:
           host: RAPTOP
+      - targets: ["192.168.1.60:9100"]
+        labels:
+          host: proxmaxxing
 
   # Windows PCs, windows_exporter on port 9182.
   - job_name: windows
@@ -143,7 +146,7 @@ scrape_configs:
 
   # The programs. Health only, about 10 numbers each.
 
-  # The log store on INTELi7. Down whenever that PC sleeps.
+  # The log store.
   - job_name: loki
     metric_relabel_configs:
       # Logs arriving, and logs that could not be stored.
@@ -168,7 +171,38 @@ scrape_configs:
       - regex: __tmp_keep
         action: labeldrop
     static_configs:
-      - targets: ["192.168.1.37:3100"]
+      - targets: ["loki:3100"]
+
+  - job_name: grafana
+    metric_relabel_configs:
+      # Alerts: how many in each state, and are the rules being checked?
+      - source_labels: [__name__, state]
+        regex: grafana_alerting_alerts;(alerting|pending|nodata|error)
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Alert rules that failed, or run late.
+      - source_labels: [__name__]
+        regex: grafana_alerting_(rule_evaluation_failures_total|scheduler_behind_seconds)
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Pages and data requests: answered or failed.
+      - source_labels: [__name__, code]
+        regex: grafana_(page|api)_response_status_total;(200|500)
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Memory and last start.
+      - source_labels: [__name__]
+        regex: process_(resident_memory_bytes|start_time_seconds)
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Drop everything that no rule above marked.
+      - source_labels: [__tmp_keep]
+        regex: "yes"
+        action: keep
+      - regex: __tmp_keep
+        action: labeldrop
+    static_configs:
+      - targets: ["grafana:3000"]
 
   # What Kubernetes thinks of its own objects, problems only: what is restarting,
   # stuck or missing. Its labels name the object described, not the program
