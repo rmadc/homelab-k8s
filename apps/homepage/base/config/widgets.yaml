@@ -1,0 +1,20 @@
+- logo:
+    icon: mdi-music-circle-outline
+- datetime:
+    text_size: xl
+    locale: en-GB
+    format:
+      timeStyle: short
+      dateStyle: medium
+      timeZone: UTC
+      hour12: false
+- datetime:
+    text_size: xl
+    locale: es-ES
+    format:
+      timeStyle: short
+      timeZone: Europe/Madrid
+      hour12: false
+- search:
+    provider: duckduckgo
+    target: _blank
