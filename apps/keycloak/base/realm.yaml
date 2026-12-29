@@ -9,6 +9,6 @@ spec:
   realm:
     realm: home
     enabled: true
-    displayName: Home
+    displayName: ra.mad
     sslRequired: external
     bruteForceProtected: true
