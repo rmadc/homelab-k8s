@@ -21,6 +21,8 @@ spec:
     syncOptions:
       # The database type only exists once the operator is in.
       - SkipDryRunOnMissingResource=true
+      # The operator's type definitions are too large for a client-side apply.
+      - ServerSideApply=true
     retry:
       limit: 10
       backoff:
