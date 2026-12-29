@@ -27,9 +27,6 @@ server:
         ui = true
         disable_mlock = true
 
-        # TEMPORARY, to make a new root token; see README.md. Remove afterwards.
-        enable_unauthenticated_access = ["generate-root"]
-
         # Plain HTTP inside the cluster; Traefik does HTTPS at the door.
         listener "tcp" {
           tls_disable = 1
