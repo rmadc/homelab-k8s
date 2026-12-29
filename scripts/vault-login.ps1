@@ -1,7 +1,7 @@
 # Makes a person's login for Vault, with fewer rights than the root token: it
 # reads and writes secrets under secret/, makes certificates and looks at the
-# settings, but cannot change policies, logins or engines. The one thing it may
-# configure is what homelab-terraform's vault/ manages: ACME.
+# settings, but cannot change policies, logins or engines. It may configure
+# only what homelab-terraform's vault/ manages: ACME and the Keycloak login.
 # Run vault-pki.ps1 first. Safe to run again; it then sets the password anew.
 param(
     [ValidatePattern('^[a-z][a-z0-9-]*$')]
@@ -82,6 +82,26 @@ path "pki/config/acme" {
   capabilities = ["read", "update"]
 }
 path "pki/roles/machine-certificate-role" {
+  capabilities = ["create", "read", "update", "delete"]
+}
+# homelab-terraform, vault/: the login through Keycloak. It can set up that one
+# method and its role, not remove the method or add another.
+path "sys/auth/oidc" {
+  capabilities = ["create", "read", "update", "sudo"]
+}
+path "sys/auth/oidc/tune" {
+  capabilities = ["read", "update", "sudo"]
+}
+path "sys/mounts/auth/oidc" {
+  capabilities = ["read"]
+}
+path "sys/mounts/auth/oidc/tune" {
+  capabilities = ["read", "update"]
+}
+path "auth/oidc/config" {
+  capabilities = ["create", "read", "update"]
+}
+path "auth/oidc/role/homelab-admin-role" {
   capabilities = ["create", "read", "update", "delete"]
 }
 HCL
