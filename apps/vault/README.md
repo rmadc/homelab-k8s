@@ -36,6 +36,9 @@ with the root token (Vault unsealed, `vault-pki.ps1` already run):
 pwsh .\scripts\vault-login.ps1
 ```
 
+Everyday login is the method **OIDC**, through Keycloak (homelab-terraform,
+`vault/`); this one is for when Keycloak is down.
+
 It can use secrets under `secret/`, make certificates and read the settings.
 Changing policies, logins or engines takes a root token. Once the login works,
 the root token can be revoked, after you have made a new one this way once.
