@@ -1,6 +1,7 @@
 # Makes a person's login for Vault, with fewer rights than the root token: it
 # reads and writes secrets under secret/, makes certificates and looks at the
-# settings, but cannot change policies, logins or engines.
+# settings, but cannot change policies, logins or engines. The one thing it may
+# configure is what homelab-terraform's vault/ manages: ACME.
 # Run vault-pki.ps1 first. Safe to run again; it then sets the password anew.
 param(
     [ValidatePattern('^[a-z][a-z0-9-]*$')]
@@ -65,6 +66,23 @@ path "auth/kubernetes/role" {
 }
 path "auth/kubernetes/role/*" {
   capabilities = ["read"]
+}
+# homelab-terraform, vault/: ACME on the certificate engine. Nothing here can
+# remove the engine or touch another role.
+path "sys/mounts/pki" {
+  capabilities = ["read"]
+}
+path "sys/mounts/pki/tune" {
+  capabilities = ["read", "update"]
+}
+path "pki/config/cluster" {
+  capabilities = ["read", "update"]
+}
+path "pki/config/acme" {
+  capabilities = ["read", "update"]
+}
+path "pki/roles/machine-certificate-role" {
+  capabilities = ["create", "read", "update", "delete"]
 }
 HCL
 
