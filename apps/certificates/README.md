@@ -21,6 +21,11 @@ pwsh .\scripts\vault-pki.ps1
 It can be run again; what already exists is kept. The intermediate lasts five
 years. Vault's private key for it never leaves Vault.
 
+## Machines outside the cluster
+
+They ask Vault themselves, over ACME. homelab-terraform's `vault/` turns that on,
+after this script has made the engine. After a new Vault, apply it again.
+
 ## Trust the root
 
 Once on each device. On Windows:
