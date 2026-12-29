@@ -8,7 +8,7 @@ controller:
     registry: ghcr.io
     repository: rmadc/jenkins-controller
     # Built from controller/ by CI; the tag is the commit.
-    tag: bc122e0593332cf555a76fd684645a8ea4e4b630
+    tag: 2d00f663068e7121b58d048c5c71bbe76ee06a3f
   # The image holds the plugins: download nothing, and empty the data volume's
   # plugin folder at each start so that the image's are the only ones.
   installPlugins: false
@@ -34,11 +34,12 @@ controller:
         secretKeyRef:
           name: jenkins-secrets
           key: admin-password
-    - name: PORTAL_PASSWORD
+    # Made by homelab-terraform, keycloak/apply.ps1.
+    - name: OIDC_CLIENT_SECRET
       valueFrom:
         secretKeyRef:
-          name: jenkins-secrets
-          key: portal-password
+          name: jenkins-oidc-secrets
+          key: client-secret
     - name: GITHUB_TOKEN
       valueFrom:
         secretKeyRef:
@@ -81,15 +82,26 @@ controller:
           systemMessage: "Configured by code in homelab-k8s. Changes made here in the web interface are lost on restart."
           # The controller runs no builds. Every build gets its own pod.
           numExecutors: 0
+          # Logging in is Keycloak's job (homelab-terraform, keycloak/). The one
+          # login kept here, admin, is for when Keycloak is down.
           securityRealm:
-            local:
-              allowsSignup: false
-              users:
-                - id: admin
-                  password: ${ADMIN_PASSWORD}
-                # The developer portal (homelab-backstage). It may only look.
-                - id: portal
-                  password: ${PORTAL_PASSWORD}
+            oic:
+              clientId: jenkins
+              clientSecret: "${OIDC_CLIENT_SECRET}"
+              serverConfiguration:
+                wellKnown:
+                  wellKnownOpenIDConfigurationUrl: https://keycloak.clusterfuck.ra.mad/realms/home/.well-known/openid-configuration
+                  scopesOverride: openid profile email
+              userNameField: preferred_username
+              groupsFieldName: roles
+              # The developer portal calls with an API token and never has a
+              # browser session.
+              allowTokenAccessWithoutOicSession: true
+              properties:
+                - escapeHatch:
+                    username: admin
+                    secret: "${ADMIN_PASSWORD}"
+                - "pkce"
           authorizationStrategy:
             globalMatrix:
               entries:
@@ -97,6 +109,13 @@ controller:
                     name: admin
                     permissions:
                       - Overall/Administer
+                # The role admin of the client jenkins.
+                - group:
+                    name: admin
+                    permissions:
+                      - Overall/Administer
+                # The developer portal (homelab-backstage), a user in Keycloak.
+                # It may only look.
                 - user:
                     name: portal
                     permissions:
