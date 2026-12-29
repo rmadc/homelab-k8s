@@ -95,8 +95,9 @@ path "sys/auth/oidc/tune" {
 path "sys/mounts/auth/oidc" {
   capabilities = ["read"]
 }
+# Vault counts this path as root's, so sudo is needed here too.
 path "sys/mounts/auth/oidc/tune" {
-  capabilities = ["read", "update"]
+  capabilities = ["read", "update", "sudo"]
 }
 path "auth/oidc/config" {
   capabilities = ["create", "read", "update"]
