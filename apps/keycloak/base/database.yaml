@@ -1,0 +1,26 @@
+# Keycloak's PostgreSQL, run by the CloudNativePG operator. The operator makes
+# the database, its owner and the Secret keycloak-db-app with the password, so
+# there is none in Git.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: keycloak-db
+  namespace: keycloak
+spec:
+  # One copy of the database. Longhorn keeps two copies of its disk.
+  instances: 1
+  # With one instance, a disruption budget would only stop a node from draining.
+  enablePDB: false
+  storage:
+    storageClass: longhorn
+    size: 5Gi
+  bootstrap:
+    initdb:
+      database: keycloak
+      owner: keycloak
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 512Mi
