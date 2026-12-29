@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: controller
-          image: ghcr.io/rmadc/jenkins-controller:bc122e0593332cf555a76fd684645a8ea4e4b630
+          image: ghcr.io/rmadc/jenkins-controller:2d00f663068e7121b58d048c5c71bbe76ee06a3f
           command: ["true"]
           resources: &small
             requests: {cpu: 10m, memory: 16Mi}
