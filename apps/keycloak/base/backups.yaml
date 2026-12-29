@@ -1,0 +1,56 @@
+# Every change is archived as it happens, and a full copy is taken each night,
+# into the Garage bucket keycloak-db-backups. The key comes from homelab-ansible
+# (role garage). Where Garage is comes from the overlay.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: keycloak-db-backups
+  namespace: keycloak
+spec:
+  retentionPolicy: 30d
+  configuration:
+    destinationPath: s3://keycloak-db-backups/
+    endpointURL: http://garage.invalid
+    s3Credentials:
+      accessKeyId:
+        name: keycloak-db-backup-secrets
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: keycloak-db-backup-secrets
+        key: ACCESS_SECRET_KEY
+      region:
+        name: keycloak-db-backup-secrets
+        key: REGION
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  instanceSidecarConfiguration:
+    # Newer AWS libraries add checksums that not every S3 store accepts.
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+    resources:
+      requests:
+        cpu: 20m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: keycloak-db
+  namespace: keycloak
+spec:
+  # Seconds first: 02:00 every night.
+  schedule: "0 0 2 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: keycloak-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

@@ -9,6 +9,11 @@ metadata:
 spec:
   # One copy of the database. Longhorn keeps two copies of its disk.
   instances: 1
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: keycloak-db-backups
   # With one instance, a disruption budget would only stop a node from draining.
   enablePDB: false
   storage:
