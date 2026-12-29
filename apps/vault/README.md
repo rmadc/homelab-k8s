@@ -29,8 +29,8 @@ typed there cross the network unprotected.
 
 ## Log in
 
-https://vault.clusterfuck.ra.mad, method **Username**. Make or reset the login
-with the root token (Vault unsealed, `vault-pki.ps1` already run):
+https://vault.clusterfuck.ra.mad, method **Username**. Make or update the login
+(`-ResetPassword` sets a new password) with the root token (Vault unsealed, `vault-pki.ps1` already run):
 
 ```powershell
 pwsh .\scripts\vault-login.ps1
