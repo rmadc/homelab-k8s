@@ -18,12 +18,3 @@ spec:
     automated:
       prune: true
       selfHeal: true
-    syncOptions:
-      # The secret's types only exist once External Secrets is in.
-      - SkipDryRunOnMissingResource=true
-    retry:
-      limit: 10
-      backoff:
-        duration: 30s
-        factor: 2
-        maxDuration: 5m

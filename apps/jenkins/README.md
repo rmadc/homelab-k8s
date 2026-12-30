@@ -1,7 +1,7 @@
 # Jenkins
 
 Jenkins controller on the clusterfuck cluster, reachable at
-`http://jenkins.clusterfuck.ra.mad`. Everything is defined in this directory: the
+`https://jenkins.clusterfuck.ra.mad`. Everything is defined in this directory: the
 configuration is code, and no setting is made in the web interface.
 
 ## How it works
@@ -108,7 +108,3 @@ sudo sh volume-handoff.sh <namespace>
 
 A restart on the same node took from 50 to 90 seconds. The chart's
 `config-reload-init` container alone takes about 8 of them.
-
-## To do
-
-- Back up the data volume.

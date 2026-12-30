@@ -1,0 +1,31 @@
+# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD keeps the cluster in line with apps/keycloak/overlays/clusterfuck.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keycloak
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rmadc/homelab-k8s.git
+    targetRevision: main
+    path: apps/keycloak/overlays/clusterfuck
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: keycloak
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # The database type only exists once the operator is in.
+      - SkipDryRunOnMissingResource=true
+      # The operator's type definitions are too large for a client-side apply.
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

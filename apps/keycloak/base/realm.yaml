@@ -1,0 +1,14 @@
+# The realm that the lab's apps log in against. The operator creates it if it is
+# missing and never changes one that exists.
+apiVersion: k8s.keycloak.org/v2beta1
+kind: KeycloakRealmImport
+metadata:
+  name: home
+spec:
+  keycloakCRName: keycloak
+  realm:
+    realm: home
+    enabled: true
+    displayName: ra.mad
+    sslRequired: external
+    bruteForceProtected: true

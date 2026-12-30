@@ -1,4 +1,5 @@
-# Read access to the nodes, so that scrape targets follow the cluster.
+# Read access to the nodes, so that scrape targets follow the cluster, and to the
+# numbers each node's kubelet keeps about its containers.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -12,6 +13,10 @@ rules:
   - apiGroups: [""]
     resources: ["nodes"]
     verbs: ["get", "list", "watch"]
+  # Metrics only: not nodes/proxy, which would also let it run commands in pods.
+  - apiGroups: [""]
+    resources: ["nodes/metrics"]
+    verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

@@ -109,7 +109,8 @@ controller:
                 # Agents reach the controller inside the cluster, over WebSocket.
                 jenkinsUrl: http://jenkins.jenkins.svc.cluster.local:8080
                 webSocket: true
-                # At most two build pods at once, so builds cannot starve other apps.
+                # At most two build pods at once. A node short of memory evicts one
+                # (homelab-ansible, the kubelet settings).
                 containerCapStr: "2"
                 templates:
                   - name: practice
@@ -148,7 +149,7 @@ controller:
                 signatureAlgorithm: SHA256
           location:
             # The address GitHub links to from a pull request check.
-            url: http://jenkins.clusterfuck.ra.mad/
+            url: https://jenkins.clusterfuck.ra.mad/
         credentials:
           system:
             domainCredentials:

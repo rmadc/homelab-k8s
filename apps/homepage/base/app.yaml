@@ -1,0 +1,68 @@
+# The start page. All its settings are the files in config/, so a change is a
+# merge; nothing is kept in the pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: homepage
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: homepage
+    spec:
+      automountServiceAccountToken: false
+      # Homepage writes logs beside its settings, so they are copied out of the
+      # read-only ConfigMap first.
+      initContainers:
+        - name: config
+          image: ghcr.io/gethomepage/homepage:v2.9.1
+          command: ["sh", "-c", "cp /source/* /app/config/"]
+          volumeMounts:
+            - name: source
+              mountPath: /source
+            - name: config
+              mountPath: /app/config
+      containers:
+        - name: homepage
+          image: ghcr.io/gethomepage/homepage:v2.9.1
+          env:
+            # Requests whose Host header is not listed here are refused.
+            - name: HOMEPAGE_ALLOWED_HOSTS
+              value: homepage.clusterfuck.ra.mad
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            tcpSocket:
+              port: http
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+      volumes:
+        - name: source
+          configMap:
+            name: homepage-config
+        - name: config
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homepage
+spec:
+  selector:
+    app.kubernetes.io/name: homepage
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

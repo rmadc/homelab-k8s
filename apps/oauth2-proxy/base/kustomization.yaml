@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: oauth2-proxy
+
+resources:
+  - namespace.yaml
+  - app.yaml
+
+# The home CA, so the proxy trusts Keycloak's certificate. A public certificate.
+configMapGenerator:
+  - name: oauth2-proxy-ca
+    files:
+      - cacerts.pem

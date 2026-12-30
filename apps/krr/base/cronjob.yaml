@@ -1,0 +1,74 @@
+# Compares what each app asks for with what it used, and writes down what it
+# should ask for (web.yaml shows it). A program that runs and ends.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: krr
+spec:
+  # Every morning. README.md says how to run it at any time.
+  schedule: "0 7 * * *"
+  timeZone: Europe/Madrid
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: krr
+        spec:
+          restartPolicy: Never
+          serviceAccountName: krr
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            fsGroup: 65534
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          # On the web page's node: they share a volume that one node can hold.
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: krr-web
+          containers:
+            - name: krr
+              image: us-central1-docker.pkg.dev/genuine-flight-317411/robusta/krr:v2.0.0
+              args:
+                - python
+                - krr.py
+                - simple
+                - --prometheus-url=http://prometheus.monitoring:9090
+                # Few questions at a time: Prometheus is small.
+                - --max-workers=3
+                # Written only at the end, so a failed run leaves the last report.
+                - --formatter=csv
+                - --fileoutput=/report/report.table.csv
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: report
+                  mountPath: /report
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: report
+              persistentVolumeClaim:
+                claimName: krr-report
+            - name: tmp
+              emptyDir: {}

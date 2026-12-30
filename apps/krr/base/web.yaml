@@ -1,0 +1,139 @@
+# Shows the report that the job writes, with simple-krr-dashboard
+# (github.com/devops-ia/simple-krr-dashboard, not by krr's makers). It only
+# reads the volume.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: krr-report
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: krr-web
+spec:
+  replicas: 1
+  # The volume can be on one node at a time, so the old pod goes first.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: krr-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: krr-web
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 65534
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      # Prefers a builder node, which has memory to spare. The job follows it.
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: builder
+                    operator: In
+                    values: ["true"]
+      containers:
+        - name: dashboard
+          image: ghcr.io/devops-ia/simple-krr-dashboard:1.6.6
+          # It has no setting for light mode, and sorts numbers as text (100
+          # before 38, 3072Ki above 100Mi). Both are changed in a copy as it starts. Look here again
+          # when raising the version.
+          command:
+            - sh
+            - -c
+            - |
+              cp -r /app/src /tmp/src
+              cd /tmp/src/simple_krr_dashboard
+              sed -i 's/theme="dark",/theme="light",/' main.py
+              sed -i -E 's/return (.)Val.localeCompare\((.)Val\)/return (\1Val - \2Val) || \1Val.localeCompare(\2Val)/' templates/index.html
+              sed -i -E 's/parseFloat\((.)Val\)/parseFloat(\1Val) * (\/Ki\/.test(\1Val) ? 1\/1024 : \/Gi\/.test(\1Val) ? 1024 : 1)/' templates/index.html
+              exec docker-entrypoint.sh
+          env:
+            - name: PYTHONPATH
+              value: /tmp/src
+            - name: HOME
+              value: /tmp
+            - name: APP_NAME
+              value: krr
+            - name: APP_VERSION
+              value: "1.6.6"
+            - name: KUBERNETES_CLUSTER_NAME
+              value: clusterfuck
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 100Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          volumeMounts:
+            - name: report
+              mountPath: /reports
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: report
+          persistentVolumeClaim:
+            claimName: krr-report
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: krr-web
+spec:
+  selector:
+    app.kubernetes.io/name: krr-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# Traefik, k3s's own, is the only way in: otherwise any pod could skip the login.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: krr-web
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: krr-web
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 8080

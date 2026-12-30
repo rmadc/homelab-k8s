@@ -66,7 +66,7 @@ scrape_configs:
         replacement: "yes"
       # Services that matter: running or not.
       - source_labels: [__name__, state, name]
-        regex: node_systemd_unit_state;active;(k3s|k3s-agent|keepalived|iscsid|sshd?|alloy|dnsmasq|argocd-ui|smartmontools|docker|nexus-adapter)\.service
+        regex: node_systemd_unit_state;active;(k3s|k3s-agent|keepalived|iscsid|sshd?|alloy|dnsmasq|smartmontools|docker|nexus-adapter)\.service
         target_label: __tmp_keep
         replacement: "yes"
       # How many services failed.
@@ -103,6 +103,9 @@ scrape_configs:
       - targets: ["192.168.1.43:9100"]
         labels:
           host: RAPTOP
+      - targets: ["192.168.1.60:9100"]
+        labels:
+          host: proxmaxxing
 
   # Windows PCs, windows_exporter on port 9182.
   - job_name: windows
@@ -143,7 +146,7 @@ scrape_configs:
 
   # The programs. Health only, about 10 numbers each.
 
-  # The log store on INTELi7. Down whenever that PC sleeps.
+  # The log store.
   - job_name: loki
     metric_relabel_configs:
       # Logs arriving, and logs that could not be stored.
@@ -168,26 +171,99 @@ scrape_configs:
       - regex: __tmp_keep
         action: labeldrop
     static_configs:
-      - targets: ["192.168.1.37:3100"]
+      - targets: ["loki:3100"]
 
-  # What Kubernetes thinks of its own objects, problems only: what is restarting,
-  # stuck or missing. Its labels name the object described, not the program
-  # answering, so they are kept as they are.
+  - job_name: grafana
+    metric_relabel_configs:
+      # Alerts: how many in each state, and are the rules being checked?
+      - source_labels: [__name__, state]
+        regex: grafana_alerting_alerts;(alerting|pending|nodata|error)
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Alert rules that failed, or run late.
+      - source_labels: [__name__]
+        regex: grafana_alerting_(rule_evaluation_failures_total|scheduler_behind_seconds)
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Pages and data requests: answered or failed.
+      - source_labels: [__name__, code]
+        regex: grafana_(page|api)_response_status_total;(200|500)
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Memory and last start.
+      - source_labels: [__name__]
+        regex: process_(resident_memory_bytes|start_time_seconds)
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Drop everything that no rule above marked.
+      - source_labels: [__tmp_keep]
+        regex: "yes"
+        action: keep
+      - regex: __tmp_keep
+        action: labeldrop
+    static_configs:
+      - targets: ["grafana:3000"]
+
+  # What Kubernetes thinks of its own objects: what is restarting, stuck or
+  # missing, and which app each pod belongs to. Its labels name the object
+  # described, not the program answering, so they are kept as they are.
   - job_name: kubernetes
     honor_labels: true
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase
+        regex: kube_cronjob_status_last_successful_time|kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase|kube_pod_(owner|status_phase)|kube_replicaset_owner|kube_pod_container_resource_(requests|limits)|kube_node_status_allocatable
         action: keep
       # Of each node condition and volume, only the one answer that says it all.
       - source_labels: [__name__, status]
         regex: kube_node_status_condition;(false|unknown)
         action: drop
       - source_labels: [__name__, phase]
-        regex: kube_persistentvolumeclaim_status_phase;(Pending|Lost)
+        regex: kube_persistentvolumeclaim_status_phase;(Pending|Lost)|kube_pod_status_phase;(Pending|Succeeded|Failed|Unknown)
+        action: drop
+      # What containers ask for, and what a node can give: memory and CPU only.
+      - source_labels: [__name__, resource]
+        regex: kube_pod_container_resource_limits;cpu|kube_node_status_allocatable;(pods|ephemeral_storage|hugepages_.+)
         action: drop
     static_configs:
       - targets: ["kube-state-metrics:8080"]
+
+  # Memory and CPU that each container really uses, from the kubelet on every
+  # node. krr (apps/krr) reads these. A node offers thousands of numbers; two are
+  # kept.
+  - job_name: kubelet
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    # Marks a stopped container as gone at once, not five minutes later.
+    track_timestamps_staleness: true
+    # The pod's own service account: the cluster's CA, and rbac.yaml's rights.
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    metric_relabel_configs:
+      # Each container.
+      - source_labels: [__name__, container]
+        regex: container_(memory_working_set_bytes|cpu_usage_seconds_total);.+
+        target_label: __tmp_keep
+        replacement: "yes"
+      # The whole node ("/") and all its pods together. The difference is what
+      # runs outside Kubernetes, which the kubelet's reservation must cover.
+      - source_labels: [__name__, id]
+        regex: container_(memory_working_set_bytes|cpu_usage_seconds_total);/(kubepods(\.slice)?)?
+        target_label: __tmp_keep
+        replacement: "yes"
+      # Drop everything that no rule above marked.
+      - source_labels: [__tmp_keep]
+        regex: "yes"
+        action: keep
+      # The id label already tells containers apart.
+      - regex: __tmp_keep|name|image
+        action: labeldrop
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: host
 
   # Argo CD: the state of each app is in the labels of argocd_app_info.
   - job_name: argocd

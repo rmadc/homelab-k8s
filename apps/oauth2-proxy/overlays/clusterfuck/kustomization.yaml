@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - ingress.yaml
+
+# Where Keycloak is and which names share the login, which differ per cluster.
+patches:
+  - target:
+      kind: Deployment
+      name: oauth2-proxy
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --oidc-issuer-url=https://keycloak.clusterfuck.ra.mad/realms/home
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --redirect-url=https://oauth2-proxy.clusterfuck.ra.mad/oauth2/callback
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --cookie-domain=.clusterfuck.ra.mad
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --whitelist-domain=.clusterfuck.ra.mad
+      # Believe X-Forwarded headers only from the cluster's own pods (Traefik).
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --trusted-proxy-ip=10.42.0.0/16

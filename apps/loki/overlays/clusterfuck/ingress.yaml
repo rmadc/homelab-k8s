@@ -1,0 +1,19 @@
+# Machines outside the cluster may only send logs. Reading and deleting them
+# stays inside: Loki has no login.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: loki
+  namespace: monitoring
+spec:
+  rules:
+    - host: loki.clusterfuck.ra.mad
+      http:
+        paths:
+          - path: /loki/api/v1/push
+            pathType: Exact
+            backend:
+              service:
+                name: loki
+                port:
+                  name: http

@@ -1,0 +1,94 @@
+# Alerts on Prometheus data. Grafana cannot report that Grafana itself is down.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: stack-down
+    folder: Nexus
+    interval: 1m
+    rules:
+      - uid: stack-down
+        title: Log or metrics service is down
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              # up is 0 when the last scrape failed. Loki, Grafana and Prometheus
+              # are scraped by the cluster Prometheus.
+              expr: 'count(up{job=~"loki|grafana|prometheus"} == 0) or vector(0)'
+              instant: true
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              refId: B
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: "Loki, Grafana or Prometheus does not answer. Check the monitoring namespace."
+        labels:
+          severity: warning
+
+      - uid: machine-down
+        title: A machine does not answer metrics scrapes
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              # INTEL is left out: it sleeps.
+              expr: 'count(up{job=~"machines|windows",host!="INTEL"} == 0) or vector(0)'
+              instant: true
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              refId: B
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+        noDataState: OK
+        execErrState: OK
+        for: 15m
+        annotations:
+          summary: "A machine has not answered Prometheus for 15 minutes. See the Machine health dashboard."
+        labels:
+          severity: warning
+
+      - uid: vault-backup-old
+        title: Vault has no recent backup
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              # Hours since the nightly job (apps/vault, snapshot.yaml) last worked.
+              expr: '(time() - kube_cronjob_status_last_successful_time{namespace="vault",cronjob="vault-snapshot"}) / 3600'
+              instant: true
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              refId: B
+              conditions:
+                - evaluator: {type: gt, params: [26]}
+        # No number at all: the job has never worked.
+        noDataState: Alerting
+        execErrState: OK
+        for: 15m
+        annotations:
+          summary: "The last good backup of Vault is over a day old. Vault may be sealed. See apps/vault/README.md."
+        labels:
+          severity: warning

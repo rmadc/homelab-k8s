@@ -29,19 +29,14 @@ spec:
           env:
             - name: S3_REGION
               value: garage
-            # From Vault (secret.yaml), never in Git. The token
-            # controls the whole store; the login is what keeps it from the
-            # network, so both are required.
+            # Written by homelab-ansible (role garage), never in Git. The token
+            # controls the whole store and the page has no login of its own, so
+            # only Traefik, which asks for the Keycloak login, may reach it.
             - name: API_ADMIN_KEY
               valueFrom:
                 secretKeyRef:
                   name: garage-webui-secrets
                   key: admin-token
-            - name: AUTH_USER_PASS
-              valueFrom:
-                secretKeyRef:
-                  name: garage-webui-secrets
-                  key: login
           resources:
             requests:
               cpu: 10m
@@ -68,3 +63,23 @@ spec:
     - name: http
       port: 3909
       targetPort: http
+---
+# Traefik, k3s's own, is the only way in.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: garage-webui
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: garage-webui
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 3909
