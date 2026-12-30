@@ -7,3 +7,9 @@ resources:
   - namespace.yaml
   - rbac.yaml
   - cronjob.yaml
+  - web.yaml
+
+configMapGenerator:
+  - name: krr-publish
+    files:
+      - publish.py
