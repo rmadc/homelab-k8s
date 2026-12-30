@@ -1,5 +1,5 @@
-# Compares what each app asks for with what it used, and makes a web page of what
-# it should ask for (web.yaml serves it). A program that runs and ends.
+# Compares what each app asks for with what it used, and writes down what it
+# should ask for (web.yaml shows it). A program that runs and ends.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -42,14 +42,14 @@ spec:
               image: us-central1-docker.pkg.dev/genuine-flight-317411/robusta/krr:v2.0.0
               args:
                 - python
-                - /publish/publish.py
+                - krr.py
+                - simple
                 - --prometheus-url=http://prometheus.monitoring:9090
                 # Few questions at a time: Prometheus is small.
                 - --max-workers=3
-              env:
-                # Characters per line in the report.
-                - name: COLUMNS
-                  value: "260"
+                # Written only at the end, so a failed run leaves the last report.
+                - --formatter=csv
+                - --fileoutput=/report/report.table.csv
               resources:
                 requests:
                   cpu: 100m
@@ -62,16 +62,11 @@ spec:
                 capabilities:
                   drop: ["ALL"]
               volumeMounts:
-                - name: publish
-                  mountPath: /publish
                 - name: report
                   mountPath: /report
                 - name: tmp
                   mountPath: /tmp
           volumes:
-            - name: publish
-              configMap:
-                name: krr-publish
             - name: report
               persistentVolumeClaim:
                 claimName: krr-report
