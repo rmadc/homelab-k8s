@@ -80,22 +80,10 @@ After removing the line, reload the same way.
 
 ## Secrets for apps
 
-Once per Vault, with a root token:
-
-```powershell
-pwsh .\scripts\vault-app-secrets.ps1
-```
-
-After that an app needs nothing from an administrator. Put its values at
-`secret/<namespace>` with your own login, and give the app a ServiceAccount
-`vault-reader`, a SecretStore with the role `app` and an ExternalSecret; see
-`apps/garage-webui/base/secret.yaml`.
-
-## Secrets for apps
-
 External Secrets copies values from Vault into Kubernetes Secrets. One rule
 covers every app: the account `vault-reader` in a namespace may read
-`secret/<namespace>` and what is under it, nothing else. Make the rule once per
+`secret/apps/<namespace>` and what is under it, nothing else. Keep anything that
+is not an app's own outside `apps/`. Make the rule once per
 Vault, with a root token (your own login may not change policies):
 
 ```powershell
@@ -103,12 +91,12 @@ pwsh .\scripts\vault-app-secrets.ps1
 ```
 
 After that a new app needs no administrator. Put its values at
-`secret/<namespace>` with your own login, and give the app:
+`secret/apps/<namespace>` with your own login, and give the app:
 
 - a ServiceAccount `vault-reader`;
 - a SecretStore: server `http://vault.vault.svc:8200`, path `secret`, version
-  `v2`, Kubernetes login with the role `app`, that account and the audience
-  `vault`;
+  `v2`, Kubernetes login with the role `app-secrets-read-role`, that account
+  and the audience `vault`;
 - an ExternalSecret naming the path and the Secret to write.
 
 ## Upgrades
