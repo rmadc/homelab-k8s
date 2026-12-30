@@ -1,4 +1,6 @@
-# Serves the page that the job writes. It only reads the volume.
+# Shows the report that the job writes, with simple-krr-dashboard
+# (github.com/devops-ia/simple-krr-dashboard, not by krr's makers). It only
+# reads the volume.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -30,7 +32,7 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 101
+        runAsUser: 1000
         fsGroup: 65534
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
@@ -46,29 +48,53 @@ spec:
                     operator: In
                     values: ["true"]
       containers:
-        - name: nginx
-          image: nginxinc/nginx-unprivileged:1.29-alpine
+        - name: dashboard
+          image: ghcr.io/devops-ia/simple-krr-dashboard:1.6.6
+          # It has no setting for light mode, and sorts numbers as text (100
+          # before 38, 3072Ki above 100Mi). Both are changed in a copy as it starts. Look here again
+          # when raising the version.
+          command:
+            - sh
+            - -c
+            - |
+              cp -r /app/src /tmp/src
+              cd /tmp/src/simple_krr_dashboard
+              sed -i 's/theme="dark",/theme="light",/' main.py
+              sed -i -E 's/return (.)Val.localeCompare\((.)Val\)/return (\1Val - \2Val) || \1Val.localeCompare(\2Val)/' templates/index.html
+              sed -i -E 's/parseFloat\((.)Val\)/parseFloat(\1Val) * (\/Ki\/.test(\1Val) ? 1\/1024 : \/Gi\/.test(\1Val) ? 1024 : 1)/' templates/index.html
+              exec docker-entrypoint.sh
+          env:
+            - name: PYTHONPATH
+              value: /tmp/src
+            - name: HOME
+              value: /tmp
+            - name: APP_NAME
+              value: krr
+            - name: APP_VERSION
+              value: "1.6.6"
+            - name: KUBERNETES_CLUSTER_NAME
+              value: clusterfuck
           ports:
             - name: http
               containerPort: 8080
           resources:
             requests:
               cpu: 10m
-              memory: 16Mi
+              memory: 100Mi
             limits:
-              memory: 64Mi
+              memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
-          # Not the page itself: before the first run there is none.
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz
               port: http
           volumeMounts:
             - name: report
-              mountPath: /usr/share/nginx/html
+              mountPath: /reports
               readOnly: true
             - name: tmp
               mountPath: /tmp
