@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ascender
+  namespace: ascender
+spec:
+  rules:
+    - host: ascender.clusterfuck.ra.mad
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ascender-service
+                port:
+                  number: 80

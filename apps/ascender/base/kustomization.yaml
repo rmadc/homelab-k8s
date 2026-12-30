@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # The Ascender operator and the namespace, as its project publishes them. The
+  # operator installs the Ascender of its own version: change both 25.7.3
+  # together, and nothing else.
+  - https://github.com/ctrliq/ascender-operator//config/default?ref=25.7.3
+  - secrets.yaml
+  - database.yaml
+  - backups.yaml
+  - server.yaml
+images:
+  - name: ghcr.io/ctrliq/ascender-operator
+    newTag: 25.7.3
+patches:
+  - target:
+      kind: Deployment
+      name: ascender-operator-controller-manager
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: ascender-operator-controller-manager
+      spec:
+        template:
+          spec:
+            containers:
+              - name: ascender-manager
+                resources:
+                  requests:
+                    memory: 256Mi
+                  limits:
+                    memory: 1Gi

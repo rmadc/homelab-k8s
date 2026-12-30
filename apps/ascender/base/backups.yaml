@@ -1,0 +1,58 @@
+# Every change is archived as it happens, and a full copy is taken each night,
+# into the Garage bucket ascender-db-backup-bucket. The key comes from homelab-ansible
+# (role garage). Where Garage is comes from the overlay.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: ascender-db-backups
+  namespace: ascender
+spec:
+  retentionPolicy: 30d
+  configuration:
+    destinationPath: s3://ascender-db-backup-bucket/
+    endpointURL: http://garage.invalid
+    s3Credentials:
+      accessKeyId:
+        name: ascender-db-backup-bucket-secrets
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: ascender-db-backup-bucket-secrets
+        key: ACCESS_SECRET_KEY
+      region:
+        name: ascender-db-backup-bucket-secrets
+        key: REGION
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  instanceSidecarConfiguration:
+    # Newer AWS libraries add checksums that not every S3 store accepts.
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+    resources:
+      requests:
+        cpu: 20m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: ascender-db
+  namespace: ascender
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  # Seconds first: 03:00 every night, after the other backups.
+  schedule: "0 0 3 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: ascender-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

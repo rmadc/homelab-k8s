@@ -1,0 +1,56 @@
+# Ascender
+
+Runs Ansible playbooks from a web page, on a schedule or on request: CIQ's
+maintained build of AWX. On trial beside Semaphore; nothing depends on it.
+https://ascender.clusterfuck.ra.mad
+
+Registered by the root app from `clusters/clusterfuck/ascender.yaml`.
+
+## Before it starts
+
+In this order. Argo CD keeps trying until all of it is there.
+
+1. External Secrets is in the cluster and `scripts/vault-app-secrets.ps1` has
+   run, so that apps may read their own secrets from Vault.
+2. homelab-ansible, `playbooks/site.yml` (tag `storage`): makes the bucket
+   `ascender-db-backup-bucket` and its key, and puts the key in the cluster.
+3. The secrets, once, with your own Vault login. They are made at random and
+   never shown:
+
+   ```powershell
+   pwsh .\scripts\ascender-secret.ps1
+   ```
+
+## Log in
+
+User `admin`. The password is in Vault, `secret/apps/ascender`, `admin-password`.
+
+## Parts
+
+| Part | Made by |
+|---|---|
+| operator, namespace, types | the project's own files, at the version in `base/kustomization.yaml` |
+| `ascender-db`, PostgreSQL | CloudNativePG |
+| web, task, migration | Ascender's operator, from `base/server.yaml` |
+| a pod for each job | Ascender itself, while the job runs |
+
+Argo CD brings them up in waves: secrets, database, Ascender. **The order
+matters.** If a Secret is missing the operator does not wait: it makes one of its
+own, and a second database.
+
+## Know
+
+- `secret-key` in Vault encrypts the credentials stored in Ascender's database.
+  A restored database is of no use without it.
+- Neither it nor its job pods run on the control plane machines, which have no
+  memory to spare. Two jobs run at a time (`base/server.yaml`); a change to that
+  made in the web page is undone when Ascender restarts.
+- What is set up inside Ascender (projects, inventories, job templates) lives in
+  its database, not in git.
+- To upgrade, change the version in `base/kustomization.yaml`, in both places.
+  The operator then upgrades Ascender and its database tables.
+
+## Backups
+
+As Keycloak's (`apps/keycloak`): every change as it happens and a full copy at
+03:00, into `ascender-db-backup-bucket` of Garage on pitufa, kept for 30 days.
