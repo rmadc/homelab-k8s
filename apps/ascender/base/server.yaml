@@ -1,0 +1,85 @@
+# Ascender itself, run by its operator. It speaks plain HTTP inside the cluster;
+# Traefik does HTTPS.
+apiVersion: ascender.ansible.com/v1beta1
+kind: Ascender
+metadata:
+  name: ascender
+  namespace: ascender
+  annotations:
+    # After the database. This order matters: when a Secret named below is
+    # missing, the operator makes its own, and a second database with it.
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  admin_user: admin
+  admin_password_secret: ascender-secrets
+  # Encrypts the credentials in the database. Without it a restored database is
+  # of no use, so it lives in Vault.
+  secret_key_secret: ascender-secrets
+  postgres_configuration_secret: ascender-db-secrets
+  service_type: ClusterIP
+  # The Ingress is in the overlay.
+  ingress_type: none
+  session_cookie_secure: "True"
+  csrf_cookie_secure: "True"
+  # The overlay says which.
+  extra_settings:
+    - setting: CSRF_TRUSTED_ORIGINS
+      value: "['https://ascender.invalid']"
+    # Each job runs in a pod of its own: two at a time, with a ceiling, and not
+    # on the control plane either. Ascender merges this into its own pod template
+    # whenever it starts.
+    - setting: DEFAULT_EXECUTION_QUEUE_MAX_CONCURRENT_JOBS
+      value: "2"
+    - setting: DEFAULT_EXECUTION_QUEUE_POD_SPEC_OVERRIDE
+      value: >-
+        '{"spec": {"affinity": {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution":
+        {"nodeSelectorTerms": [{"matchExpressions": [{"key": "node-role.kubernetes.io/control-plane",
+        "operator": "DoesNotExist"}]}]}}}, "containers": [{"name": "worker", "resources":
+        {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"memory": "1Gi"}}}]}}'
+  # Not on the machines that run the control plane: they have no memory to spare.
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
+  # Requests as measured on 25.7.3: about 2.6 GiB for everything, idle or with two
+  # small jobs. The web part is the largest.
+  web_resource_requirements:
+    requests:
+      cpu: 100m
+      memory: 1280Mi
+    limits:
+      memory: 2Gi
+  # Its limit also decides how many jobs Ascender dares to run at once.
+  task_resource_requirements:
+    requests:
+      cpu: 100m
+      memory: 1Gi
+    limits:
+      memory: 2Gi
+  ee_resource_requirements:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 1Gi
+  redis_resource_requirements:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+  rsyslog_resource_requirements:
+    requests:
+      cpu: 20m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  init_container_resource_requirements:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 1Gi

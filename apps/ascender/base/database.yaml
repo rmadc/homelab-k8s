@@ -1,0 +1,44 @@
+# Ascender's PostgreSQL, run by the CloudNativePG operator.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: ascender-db
+  namespace: ascender
+  annotations:
+    # After the Secrets.
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  # Ascender is only tested against 18, and the operator's default is newer.
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+  # One copy of the database. Longhorn keeps two copies of its disk.
+  instances: 1
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: ascender-db-backups
+  # With one instance, a disruption budget would only stop a node from draining.
+  enablePDB: false
+  # Not on the machines that run the control plane: they have no memory to spare.
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
+  storage:
+    storageClass: longhorn
+    size: 8Gi
+  bootstrap:
+    initdb:
+      database: ascender
+      owner: ascender
+      secret:
+        name: ascender-db-secrets
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 512Mi
