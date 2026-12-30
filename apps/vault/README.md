@@ -1,7 +1,10 @@
 # Vault
 
-Secrets, and later the certificate authority.
-https://vault.clusterfuck.ra.mad
+Secrets and the certificate authority.
+https://vault.ra.mad (or https://vault.clusterfuck.ra.mad, always this one)
+
+If the cluster is gone, octopi can start a spare from the last copy:
+homelab-nixos, `docs/octopi-operations.md`.
 
 Registered by the root app from `clusters/clusterfuck/vault.yaml`.
 
