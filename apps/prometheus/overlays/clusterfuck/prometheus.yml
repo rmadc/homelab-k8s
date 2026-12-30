@@ -211,7 +211,7 @@ scrape_configs:
     honor_labels: true
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase|kube_pod_(owner|status_phase)|kube_replicaset_owner
+        regex: kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase|kube_pod_(owner|status_phase)|kube_replicaset_owner|kube_pod_container_resource_(requests|limits)|kube_node_status_allocatable
         action: keep
       # Of each node condition and volume, only the one answer that says it all.
       - source_labels: [__name__, status]
@@ -219,6 +219,10 @@ scrape_configs:
         action: drop
       - source_labels: [__name__, phase]
         regex: kube_persistentvolumeclaim_status_phase;(Pending|Lost)|kube_pod_status_phase;(Pending|Succeeded|Failed|Unknown)
+        action: drop
+      # What containers ask for, and what a node can give: memory and CPU only.
+      - source_labels: [__name__, resource]
+        regex: kube_pod_container_resource_limits;cpu|kube_node_status_allocatable;(pods|ephemeral_storage|hugepages_.+)
         action: drop
     static_configs:
       - targets: ["kube-state-metrics:8080"]

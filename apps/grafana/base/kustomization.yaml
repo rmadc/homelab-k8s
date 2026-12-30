@@ -10,6 +10,7 @@ resources:
 configMapGenerator:
   - name: grafana-dashboards
     files:
+      - dashboards/app-resources.json
       - dashboards/machine-health.json
       - dashboards/nexus-log-health.json
       - dashboards/nexus-start-slo.json
