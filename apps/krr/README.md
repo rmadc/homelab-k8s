@@ -1,22 +1,24 @@
 # krr
 
 Says how much memory and CPU each app should ask for, from what Prometheus
-measured over the last two weeks. It runs every morning, prints a table and
-ends; there is no web page. It changes nothing: the advice goes into the apps'
+measured over the last two weeks. It runs every morning and makes a page:
+https://krr.clusterfuck.ra.mad, behind the Keycloak login (`apps/oauth2-proxy`).
+It changes nothing: the advice goes into the apps'
 manifests by hand.
 
 Registered by the root app from `clusters/clusterfuck/krr.yaml`.
 
-Run it now and read the table:
+Make a new page now:
 
 ```
 kubectl -n krr create job --from=cronjob/krr krr-now
-kubectl -n krr logs -f job/krr-now
+kubectl -n krr wait --for=condition=complete job/krr-now --timeout=5m
 kubectl -n krr delete job krr-now
 ```
 
 ## Know
 
+- The page says when it was made. If a run fails, the last page stays.
 - It needs the jobs `kubelet` and `kubernetes` of Prometheus (`apps/prometheus`).
 - It leaves out the namespace `kube-system`.
 - An app that is rarely busy looks small. Check its worst day before lowering

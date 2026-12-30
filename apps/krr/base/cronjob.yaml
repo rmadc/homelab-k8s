@@ -1,5 +1,5 @@
-# Compares what each app asks for with what it used, and prints a table of what
-# it should ask for. A program that runs and ends, not a server.
+# Compares what each app asks for with what it used, and makes a web page of what
+# it should ask for (web.yaml serves it). A program that runs and ends.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -25,29 +25,31 @@ spec:
           securityContext:
             runAsNonRoot: true
             runAsUser: 65534
+            fsGroup: 65534
+            fsGroupChangePolicy: OnRootMismatch
             seccompProfile:
               type: RuntimeDefault
-          # Prefers a builder node, which has memory to spare.
+          # On the web page's node: they share a volume that one node can hold.
           affinity:
-            nodeAffinity:
-              preferredDuringSchedulingIgnoredDuringExecution:
-                - weight: 100
-                  preference:
-                    matchExpressions:
-                      - key: builder
-                        operator: In
-                        values: ["true"]
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: krr-web
           containers:
             - name: krr
               image: us-central1-docker.pkg.dev/genuine-flight-317411/robusta/krr:v2.0.0
               args:
                 - python
-                - krr.py
-                - simple
+                - /publish/publish.py
                 - --prometheus-url=http://prometheus.monitoring:9090
                 # Few questions at a time: Prometheus is small.
                 - --max-workers=3
-                - --width=200
+              env:
+                # Characters per line in the report.
+                - name: COLUMNS
+                  value: "260"
               resources:
                 requests:
                   cpu: 100m
@@ -59,3 +61,19 @@ spec:
                 readOnlyRootFilesystem: true
                 capabilities:
                   drop: ["ALL"]
+              volumeMounts:
+                - name: publish
+                  mountPath: /publish
+                - name: report
+                  mountPath: /report
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: publish
+              configMap:
+                name: krr-publish
+            - name: report
+              persistentVolumeClaim:
+                claimName: krr-report
+            - name: tmp
+              emptyDir: {}
