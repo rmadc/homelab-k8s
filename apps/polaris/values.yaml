@@ -1,0 +1,35 @@
+# Values for the official Polaris chart. See README.md.
+image:
+  repository: us-docker.pkg.dev/fairwinds-ops/oss/polaris
+  tag: v10.2.9
+  pullPolicy: IfNotPresent
+
+# The part that can refuse a deploy. Off: Polaris only reports.
+webhook:
+  enable: false
+
+dashboard:
+  # It keeps nothing, so if its node dies another copy starts in a minute.
+  replicas: 1
+  pdb:
+    enable: false
+  # Prefers a builder node, which has memory to spare, and runs elsewhere if
+  # there is none.
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: builder
+                operator: In
+                values: ["true"]
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  containerSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
