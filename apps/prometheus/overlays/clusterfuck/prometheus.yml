@@ -211,7 +211,7 @@ scrape_configs:
     honor_labels: true
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase|kube_pod_(owner|status_phase)|kube_replicaset_owner|kube_pod_container_resource_(requests|limits)|kube_node_status_allocatable
+        regex: kube_cronjob_status_last_successful_time|kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase|kube_pod_(owner|status_phase)|kube_replicaset_owner|kube_pod_container_resource_(requests|limits)|kube_node_status_allocatable
         action: keep
       # Of each node condition and volume, only the one answer that says it all.
       - source_labels: [__name__, status]
