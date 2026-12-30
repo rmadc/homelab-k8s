@@ -5,8 +5,8 @@ kind: CronJob
 metadata:
   name: krr
 spec:
-  # Monday morning. README.md says how to run it at any time.
-  schedule: "0 7 * * 1"
+  # Every morning. README.md says how to run it at any time.
+  schedule: "0 7 * * *"
   timeZone: Europe/Madrid
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1

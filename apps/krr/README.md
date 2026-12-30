@@ -1,7 +1,7 @@
 # krr
 
 Says how much memory and CPU each app should ask for, from what Prometheus
-measured over the last two weeks. It runs on Monday mornings, prints a table and
+measured over the last two weeks. It runs every morning, prints a table and
 ends; there is no web page. It changes nothing: the advice goes into the apps'
 manifests by hand.
 
@@ -21,5 +21,6 @@ kubectl -n krr delete job krr-now
 - It leaves out the namespace `kube-system`.
 - An app that is rarely busy looks small. Check its worst day before lowering
   its memory.
-- It does not see apps killed for using too much memory: Prometheus does not
-  keep the limits it would need for that.
+- It does not count apps killed for using too much memory. It can, as an
+  experiment, with `--use_oomkill_data`.
+- To look at any time: the dashboard "App resources" in Grafana.

@@ -14,7 +14,8 @@ way the machine's firewall must let in every cluster node.
 ## Kubernetes objects
 
 `base/kube-state-metrics.yaml` reports what Kubernetes knows about its own
-objects: restarts, stuck pods, missing copies, volumes not bound. Prometheus
+objects: restarts, stuck pods, missing copies, volumes not bound,
+and what each container asks for. Prometheus
 keeps a short list of them, under the job `kubernetes`.
 
 ## What containers use
