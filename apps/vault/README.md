@@ -1,7 +1,10 @@
 # Vault
 
-Secrets, and later the certificate authority.
-https://vault.clusterfuck.ra.mad
+Secrets and the certificate authority.
+https://vault.ra.mad (or https://vault.clusterfuck.ra.mad, always this one)
+
+If the cluster is gone, octopi can start a spare from the last copy:
+homelab-nixos, `docs/octopi-operations.md`.
 
 Registered by the root app from `clusters/clusterfuck/vault.yaml`.
 
@@ -77,6 +80,27 @@ kubectl -n vault exec vault-0 -- vault operator generate-root -decode=<encoded t
 3. Prints the root token.
 
 After removing the line, reload the same way.
+
+## Secrets for apps
+
+External Secrets copies values from Vault into Kubernetes Secrets. One rule
+covers every app: the account `vault-reader` in a namespace may read
+`secret/apps/<namespace>` and what is under it, nothing else. Keep anything that
+is not an app's own outside `apps/`. Make the rule once per
+Vault, with a root token (your own login may not change policies):
+
+```powershell
+pwsh .\scripts\vault-app-secrets.ps1
+```
+
+After that a new app needs no administrator. Put its values at
+`secret/apps/<namespace>` with your own login, and give the app:
+
+- a ServiceAccount `vault-reader`;
+- a SecretStore: server `http://vault.vault.svc:8200`, path `secret`, version
+  `v2`, Kubernetes login with the role `app-secrets-read-role`, that account
+  and the audience `vault`;
+- an ExternalSecret naming the path and the Secret to write.
 
 ## Upgrades
 

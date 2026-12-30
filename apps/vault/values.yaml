@@ -1,6 +1,6 @@
 # Values for the official Vault chart. See README.md.
 
-# Secrets will reach apps another way later; no sidecar injector.
+# Apps get their secrets through External Secrets, not a sidecar injector.
 injector:
   enabled: false
 
