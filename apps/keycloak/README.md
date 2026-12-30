@@ -20,8 +20,6 @@ password is made by the operator and lives in the Secret `keycloak-db-app`.
 kubectl -n keycloak get cluster.postgresql.cnpg.io keycloak-db
 ```
 
-(Plain `cluster` means Rancher's type of the same name.)
-
 ## Backups
 
 Every change is archived as it happens and a full copy is taken at 02:00, into
