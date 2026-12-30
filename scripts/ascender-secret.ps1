@@ -1,6 +1,6 @@
 #Requires -Version 7.4
 <#
-Puts Ascender's secrets into Vault, at secret/ascender, once: the key that
+Puts Ascender's secrets into Vault, at secret/apps/ascender, once: the key that
 encrypts the credentials in its database, the password of its user "admin" and
 the database's password. All three are made here at random and never shown.
 External Secrets copies them into the cluster. Needs your own Vault token, and
@@ -31,11 +31,11 @@ $json = @{
 # "nothing there" (exit code 2) leads to a write, not a Vault that fails.
 $result = Invoke-Vault @"
 code=0
-vault kv metadata get secret/ascender >/dev/null 2>&1 || code=`$?
+vault kv metadata get secret/apps/ascender >/dev/null 2>&1 || code=`$?
 if [ `$code -eq 0 ]; then
   echo kept
 elif [ `$code -eq 2 ] && vault token lookup >/dev/null; then
-  vault kv put -cas=0 secret/ascender - >/dev/null <<'JSON'
+  vault kv put -cas=0 secret/apps/ascender - >/dev/null <<'JSON'
 $json
 JSON
   echo stored

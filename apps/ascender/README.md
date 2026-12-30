@@ -23,7 +23,7 @@ In this order. Argo CD keeps trying until all of it is there.
 
 ## Log in
 
-User `admin`. The password is in Vault, `secret/ascender`, `admin-password`.
+User `admin`. The password is in Vault, `secret/apps/ascender`, `admin-password`.
 
 ## Parts
 
