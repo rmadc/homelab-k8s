@@ -23,7 +23,14 @@ In this order. Argo CD keeps trying until all of it is there.
 
 ## Log in
 
-User `admin`. The password is in Vault, `secret/apps/ascender`, `admin-password`.
+With Keycloak, the button on the login page. Only people with the client role
+`admin` get in (the group `homelab-admins-group` has it), as superusers. The
+client is made in homelab-terraform, `keycloak/`, which reads its secret from
+the Secret `ascender-oidc-secrets`: apply that folder after Ascender's first
+sync.
+
+When Keycloak is down: user `admin`. The password is in Vault,
+`secret/apps/ascender`, `admin-password`.
 
 ## Parts
 
