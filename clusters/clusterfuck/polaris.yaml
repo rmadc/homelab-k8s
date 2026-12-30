@@ -1,0 +1,31 @@
+# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Polaris is the official chart with apps/polaris/values.yaml, plus the ingress in
+# apps/polaris/overlays/clusterfuck. See apps/polaris/README.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: polaris
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.fairwinds.com/stable
+      chart: polaris
+      targetRevision: 6.0.2
+      helm:
+        releaseName: polaris
+        valueFiles:
+          - $values/apps/polaris/values.yaml
+    - repoURL: https://github.com/rmadc/homelab-k8s.git
+      targetRevision: main
+      ref: values
+      path: apps/polaris/overlays/clusterfuck
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: polaris
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

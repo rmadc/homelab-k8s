@@ -1,0 +1,20 @@
+# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD keeps the cluster in line with apps/krr/overlays/clusterfuck.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: krr
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rmadc/homelab-k8s.git
+    targetRevision: main
+    path: apps/krr/overlays/clusterfuck
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: krr
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
