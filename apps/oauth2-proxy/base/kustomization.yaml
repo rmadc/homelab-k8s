@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: oauth2-proxy
 
 resources:
+  - secrets.yaml
   - namespace.yaml
   - app.yaml
 
