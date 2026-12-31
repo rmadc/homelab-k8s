@@ -206,6 +206,43 @@
       }
     },
     {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Load average (1 min)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "node_load1{job=~\"machines|windows\",host=~\"$host\"}",
+          "legendFormat": "{{host}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
       "id": 5,
       "type": "timeseries",
       "title": "Memory used",
@@ -214,8 +251,8 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 12,
-        "y": 4,
+        "x": 0,
+        "y": 12,
         "w": 12,
         "h": 8
       },
@@ -245,119 +282,6 @@
       }
     },
     {
-      "id": 6,
-      "type": "timeseries",
-      "title": "Disk used (root)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 12,
-        "w": 12,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "((1 - node_filesystem_avail_bytes{job=~\"machines|windows\",host=~\"$host\",mountpoint=\"/\",fstype!=\"tmpfs\"} / node_filesystem_size_bytes{job=~\"machines|windows\",host=~\"$host\",mountpoint=\"/\",fstype!=\"tmpfs\"}) * 100) or ((1 - windows_logical_disk_free_bytes{job=~\"machines|windows\",host=~\"$host\",volume=\"C:\"} / windows_logical_disk_size_bytes{job=~\"machines|windows\",host=~\"$host\",volume=\"C:\"}) * 100)",
-          "legendFormat": "{{host}}",
-          "refId": "A",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "custom": {
-            "fillOpacity": 10
-          },
-          "max": 100,
-          "min": 0
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 7,
-      "type": "timeseries",
-      "title": "Load average (1 min)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 12,
-        "w": 12,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "node_load1{job=~\"machines|windows\",host=~\"$host\"}",
-          "legendFormat": "{{host}}",
-          "refId": "A",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "fillOpacity": 10
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 8,
-      "type": "timeseries",
-      "title": "Network received",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 20,
-        "w": 12,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (host) (rate(node_network_receive_bytes_total{job=~\"machines|windows\",host=~\"$host\",device!~\"lo|veth.*|docker.*|br-.*\"}[2m])) or sum by (host) (rate(windows_net_bytes_received_total{job=~\"machines|windows\",host=~\"$host\"}[2m]))",
-          "legendFormat": "{{host}}",
-          "refId": "A",
-          "instant": false,
-          "range": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "custom": {
-            "fillOpacity": 10
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
       "id": 9,
       "type": "timeseries",
       "title": "Temperature",
@@ -367,7 +291,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 12,
         "w": 12,
         "h": 8
       },
@@ -418,13 +342,165 @@
       "description": "The names are set here. Prometheus stores the raw chip and sensor. The queries ignore the label \"label\", which some samples of 2026-12-23 carry."
     },
     {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Disk used (root)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "((1 - node_filesystem_avail_bytes{job=~\"machines|windows\",host=~\"$host\",mountpoint=\"/\",fstype!=\"tmpfs\"} / node_filesystem_size_bytes{job=~\"machines|windows\",host=~\"$host\",mountpoint=\"/\",fstype!=\"tmpfs\"}) * 100) or ((1 - windows_logical_disk_free_bytes{job=~\"machines|windows\",host=~\"$host\",volume=\"C:\"} / windows_logical_disk_size_bytes{job=~\"machines|windows\",host=~\"$host\",volume=\"C:\"}) * 100)",
+          "legendFormat": "{{host}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "fillOpacity": 10
+          },
+          "max": 100,
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Swap used",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "node_memory_SwapTotal_bytes{job=\"machines\",host=~\"$host\"} - node_memory_SwapFree_bytes{job=\"machines\",host=~\"$host\"}",
+          "legendFormat": "{{host}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "fillOpacity": 10
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "description": "Bytes before compression: with zram, the RAM it takes is several times smaller."
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Network received",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (host) (rate(node_network_receive_bytes_total{job=~\"machines|windows\",host=~\"$host\",device!~\"lo|veth.*|docker.*|br-.*\"}[2m])) or sum by (host) (rate(windows_net_bytes_received_total{job=~\"machines|windows\",host=~\"$host\"}[2m]))",
+          "legendFormat": "{{host}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Network sent",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (host) (rate(node_network_transmit_bytes_total{job=~\"machines|windows\",host=~\"$host\",device!~\"lo|veth.*|docker.*|br-.*\"}[2m])) or sum by (host) (rate(windows_net_bytes_sent_total{job=~\"machines|windows\",host=~\"$host\"}[2m]))",
+          "legendFormat": "{{host}}",
+          "refId": "A",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
       "id": 10,
       "type": "row",
       "title": "NixOS",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 36,
         "w": 24,
         "h": 1
       },
@@ -440,7 +516,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 37,
         "w": 8,
         "h": 5
       },
@@ -483,7 +559,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 29,
+        "y": 37,
         "w": 8,
         "h": 5
       },
@@ -545,7 +621,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 29,
+        "y": 37,
         "w": 8,
         "h": 5
       },
