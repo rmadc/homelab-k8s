@@ -3,6 +3,16 @@ kind: Kustomization
 resources:
   - ../../base
   - ingress.yaml
+# The home root's public certificate, so that Ascender trusts Keycloak's address:
+# replace it if the root is ever made again. The name is fixed because the
+# Ascender resource names it.
+secretGenerator:
+  - name: ascender-ca
+    namespace: ascender
+    files:
+      - bundle-ca.crt=cacerts.pem
+    options:
+      disableNameSuffixHash: true
 patches:
   # Where Garage is, which differs on every cluster.
   - target:
@@ -20,3 +30,50 @@ patches:
       - op: replace
         path: /spec/extra_settings/0/value
         value: "['https://ascender.clusterfuck.ra.mad']"
+  # Log in through Keycloak (homelab-terraform, keycloak/, makes the client).
+  # Only people with the role admin get in, and they may do everything. The user
+  # "admin" and its password stay, for when Keycloak is down.
+  - target:
+      kind: Ascender
+      name: ascender
+    patch: |-
+      - op: add
+        path: /spec/bundle_cacert_secret
+        value: ascender-ca
+      - op: add
+        path: /spec/extra_settings_files
+        value:
+          secrets:
+            - name: ascender-oidc-secrets
+              key: oidc.py
+      - op: add
+        path: /spec/extra_settings/-
+        value:
+          setting: SOCIAL_AUTH_OIDC_OIDC_ENDPOINT
+          value: "'https://keycloak.clusterfuck.ra.mad/realms/home'"
+      - op: add
+        path: /spec/extra_settings/-
+        value:
+          setting: SOCIAL_AUTH_OIDC_KEY
+          value: "'ascender'"
+      - op: add
+        path: /spec/extra_settings/-
+        value:
+          setting: SOCIAL_AUTH_OIDC_GROUPS_CLAIM
+          value: "'roles'"
+      - op: add
+        path: /spec/extra_settings/-
+        value:
+          setting: SOCIAL_AUTH_OIDC_LOGIN_TRIGGERS
+          value: "{'groups': {'has_or': ['admin']}}"
+      - op: add
+        path: /spec/extra_settings/-
+        value:
+          setting: SOCIAL_AUTH_OIDC_USER_FLAGS
+          value: "{'triggers_superuser': {'groups': {'has_or': ['admin']}}}"
+      # Traefik does HTTPS, so Ascender must be told its address is one.
+      - op: add
+        path: /spec/extra_settings/-
+        value:
+          setting: SOCIAL_AUTH_REDIRECT_IS_HTTPS
+          value: "True"
