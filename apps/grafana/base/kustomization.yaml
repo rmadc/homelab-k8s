@@ -15,6 +15,7 @@ configMapGenerator:
       - dashboards/nexus-log-health.json
       - dashboards/nexus-start-slo.json
       - dashboards/nexus-start-timing.json
+      - dashboards/node-drain.json
   - name: grafana-datasources
     files:
       - provisioning/loki-datasource.yaml
