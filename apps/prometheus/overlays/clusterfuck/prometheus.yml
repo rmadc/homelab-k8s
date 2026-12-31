@@ -31,7 +31,7 @@ scrape_configs:
         replacement: "yes"
       # Memory, and programs killed for lack of it.
       - source_labels: [__name__]
-        regex: node_memory_(MemTotal|MemAvailable|SwapTotal|SwapFree)_bytes|node_vmstat_oom_kill
+        regex: node_memory_(MemTotal|MemAvailable|MemFree|SwapTotal|SwapFree)_bytes|node_vmstat_oom_kill
         target_label: __tmp_keep
         replacement: "yes"
       # The real disk: read, written, how busy.
@@ -211,7 +211,7 @@ scrape_configs:
     honor_labels: true
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: kube_cronjob_status_last_successful_time|kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase|kube_pod_(owner|status_phase)|kube_replicaset_owner|kube_pod_container_resource_(requests|limits)|kube_node_status_allocatable
+        regex: kube_cronjob_status_last_successful_time|kube_pod_container_status_(restarts_total|waiting_reason|last_terminated_reason)|kube_pod_status_unschedulable|kube_pod_status_ready|kube_deployment_status_replicas_unavailable|kube_daemonset_status_number_unavailable|kube_statefulset_(replicas|status_replicas_ready)|kube_node_status_condition|kube_persistentvolumeclaim_status_phase|kube_pod_(owner|status_phase)|kube_replicaset_owner|kube_pod_container_resource_(requests|limits)|kube_node_status_allocatable
         action: keep
       # Of each node condition and volume, only the one answer that says it all.
       - source_labels: [__name__, status]
@@ -219,6 +219,10 @@ scrape_configs:
         action: drop
       - source_labels: [__name__, phase]
         regex: kube_persistentvolumeclaim_status_phase;(Pending|Lost)|kube_pod_status_phase;(Pending|Succeeded|Failed|Unknown)
+        action: drop
+      # Of each pod's readiness, only "no".
+      - source_labels: [__name__, condition]
+        regex: kube_pod_status_ready;(true|unknown)
         action: drop
       # What containers ask for, and what a node can give: memory and CPU only.
       - source_labels: [__name__, resource]
