@@ -19,8 +19,8 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Containers that ask for no memory",
-      "description": "Kubernetes places these blind, and evicts them first when a node runs short.",
+      "title": "Containers with no memory reserve",
+      "description": "Running containers that ask for none (no request). Kubernetes places them blind, and evicts them first when a node runs short.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -28,8 +28,8 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 24,
-        "h": 4
+        "w": 12,
+        "h": 3
       },
       "targets": [
         {
@@ -37,39 +37,115 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(max by (namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}) unless on (namespace, pod, container) kube_pod_container_resource_requests{resource=\"memory\"})",
+          "expr": "label_join(count_values(\"without\", (count(max by (namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}) unless on (namespace, pod, container) kube_pod_container_resource_requests{resource=\"memory\"}) or vector(0))) * on () group_left (total) count_values(\"total\", count(max by (namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}))), \"text\", \" of \", \"without\", \"total\") * scalar((count(max by (namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}) unless on (namespace, pod, container) kube_pod_container_resource_requests{resource=\"memory\"}) or vector(0)))",
           "refId": "A",
-          "legendFormat": "ask for nothing",
-          "instant": true,
-          "range": false
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "count(max by (namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}))",
-          "refId": "B",
-          "legendFormat": "running",
+          "legendFormat": "{{text}}",
           "instant": true,
           "range": false
         }
       ],
       "options": {
-        "colorMode": "none",
-        "graphMode": "none",
-        "textMode": "value_and_name",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
+        },
+        "textMode": "name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 24,
+          "valueSize": 24
         }
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "none"
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Containers with no memory limit",
+      "description": "Running containers that nothing stops from taking all of their node's memory.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_join(count_values(\"without\", (count(max by (namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}) unless on (namespace, pod, container) kube_pod_container_resource_limits{resource=\"memory\"}) or vector(0))) * on () group_left (total) count_values(\"total\", count(max by (namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}))), \"text\", \" of \", \"without\", \"total\") * scalar((count(max by (namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}) unless on (namespace, pod, container) kube_pod_container_resource_limits{resource=\"memory\"}) or vector(0)))",
+          "refId": "A",
+          "legendFormat": "{{text}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 24,
+          "valueSize": 24
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
         },
         "overrides": []
       }
