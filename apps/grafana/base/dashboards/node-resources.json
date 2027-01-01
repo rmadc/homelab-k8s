@@ -1365,12 +1365,12 @@
               "name": "prometheus"
             },
             "spec": {
-              "__legacyStringValue": "label_values(kube_node_status_allocatable, node)"
+              "__legacyStringValue": "query_result(sort_desc((label_replace(vector(6), \"node\", \"naked\", \"\", \"\") or label_replace(vector(5), \"node\", \"candy\", \"\", \"\") or label_replace(vector(4), \"node\", \"pitufa\", \"\", \"\") or label_replace(vector(3), \"node\", \"proxmaxxing-k3s-worker\", \"\", \"\") or label_replace(vector(2), \"node\", \"minion02\", \"\", \"\") or group by (node) (kube_node_status_allocatable)) and on (node) kube_node_status_allocatable))"
             }
           },
-          "regex": "",
-          "sort": "alphabeticalAsc",
-          "definition": "label_values(kube_node_status_allocatable, node)",
+          "regex": "/node=\"([^\"]+)\"/",
+          "sort": "disabled",
+          "definition": "query_result(sort_desc((label_replace(vector(6), \"node\", \"naked\", \"\", \"\") or label_replace(vector(5), \"node\", \"candy\", \"\", \"\") or label_replace(vector(4), \"node\", \"pitufa\", \"\", \"\") or label_replace(vector(3), \"node\", \"proxmaxxing-k3s-worker\", \"\", \"\") or label_replace(vector(2), \"node\", \"minion02\", \"\", \"\") or group by (node) (kube_node_status_allocatable)) and on (node) kube_node_status_allocatable))",
           "options": [],
           "multi": true,
           "includeAll": true,
