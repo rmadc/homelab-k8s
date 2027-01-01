@@ -210,7 +210,7 @@
                 "value": [
                   {
                     "title": "Open this app",
-                    "url": "/d/app-resources-one?var-app=${__value.raw}&var-container=${__data.fields.Container}"
+                    "url": "/d/app-resources-one?var-app=${__value.raw}"
                   }
                 ]
               }
@@ -508,7 +508,7 @@
                 "value": [
                   {
                     "title": "Open this app",
-                    "url": "/d/app-resources-one?var-app=${__value.raw}&var-container=${__data.fields.Container}"
+                    "url": "/d/app-resources-one?var-app=${__value.raw}"
                   }
                 ]
               }
