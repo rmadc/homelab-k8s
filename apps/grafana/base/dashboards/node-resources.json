@@ -487,7 +487,7 @@
                         "name": "prometheus"
                       },
                       "spec": {
-                        "expr": "sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 2e+15, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + 1e+15, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 3e+15, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
+                        "expr": "label_replace(sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 2e+15, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + 1e+15, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 3e+15, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\"), \"pad\", \" \", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -529,7 +529,8 @@
                         "Value #K": 11,
                         "Value #L": 12,
                         "Value #M": 13,
-                        "namespace": 0
+                        "namespace": 0,
+                        "pad": 14
                       },
                       "renameByName": {
                         "Value #A": "Now",
@@ -545,7 +546,8 @@
                         "Value #K": "Peak +15%",
                         "Value #L": "%    ",
                         "Value #M": "order",
-                        "namespace": "Namespace"
+                        "namespace": "Namespace",
+                        "pad": " "
                       }
                     }
                   }
@@ -818,6 +820,34 @@
                       {
                         "id": "custom.hideFrom.viz",
                         "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Namespace"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 190
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": " "
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.minWidth",
+                        "value": 50
+                      },
+                      {
+                        "id": "custom.filterable",
+                        "value": false
                       }
                     ]
                   }
