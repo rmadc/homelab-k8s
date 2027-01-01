@@ -275,6 +275,24 @@ scrape_configs:
       - source_labels: [__meta_kubernetes_node_name]
         target_label: host
 
+  # The parts of the k3s service on each node, from process_exporter
+  # (homelab-ansible). One number per part.
+  - job_name: k3s-processes
+    metric_relabel_configs:
+      # Shared memory counted once, split between the processes sharing it.
+      - source_labels: [__name__, memtype]
+        regex: namedprocess_namegroup_memory_bytes;proportionalResident
+        action: keep
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_node_address_InternalIP]
+        regex: (.+)
+        target_label: __address__
+        replacement: ${1}:9256
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: host
+
   # Argo CD: the state of each app is in the labels of argocd_app_info.
   - job_name: argocd
     metric_relabel_configs:
