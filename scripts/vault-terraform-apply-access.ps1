@@ -33,6 +33,12 @@ path "secret/data/apps/+/oidc-client" {
 path "secret/metadata/apps/+/oidc-client" {
   capabilities = ["read"]
 }
+path "secret/data/apps/+/backstage-jenkins-api-token" {
+  capabilities = ["create", "read", "update"]
+}
+path "secret/metadata/apps/+/backstage-jenkins-api-token" {
+  capabilities = ["read"]
+}
 HCL
 role=auth/approle/role/semaphore-terraform-apply-role
 # The token outlives a plan that waits a while for approval.
