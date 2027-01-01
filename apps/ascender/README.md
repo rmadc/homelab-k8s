@@ -1,7 +1,8 @@
 # Ascender
 
 Runs Ansible playbooks from a web page, on a schedule or on request: CIQ's
-maintained build of AWX. On trial beside Semaphore; nothing depends on it.
+maintained build of AWX. On trial beside Semaphore, with the same playbook jobs;
+nothing depends on it.
 https://ascender.clusterfuck.ra.mad
 
 Registered by the root app from `clusters/clusterfuck/ascender.yaml`.
@@ -58,8 +59,13 @@ own, and a second database.
 - Neither it nor its job pods run on the control plane machines, which have no
   memory to spare. Two jobs run at a time (`base/server.yaml`); a change to that
   made in the web page is undone when Ascender restarts.
-- What is set up inside Ascender (projects, inventories, job templates) lives in
-  its database, not in git.
+- Its credentials, project, inventory and job templates come from
+  homelab-terraform (`ascender/`, applied by the Semaphore job `apply ascender`).
+  The jobs are the ones in its `ansible-jobs.yaml`, as in Semaphore. What is
+  made by hand in the web page lives only in the database.
+- The inventory's variables are filled from homelab-ansible on each sync.
+- Do not launch `cluster` or `site` here: they change the cluster Ascender runs
+  on. Use Semaphore.
 - To upgrade, change the version in `base/kustomization.yaml`, in both places.
   The operator then upgrades Ascender and its database tables.
 
