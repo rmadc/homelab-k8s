@@ -31,7 +31,7 @@ scrape_configs:
         replacement: "yes"
       # Memory, and programs killed for lack of it.
       - source_labels: [__name__]
-        regex: node_memory_(MemTotal|MemAvailable|MemFree|SwapTotal|SwapFree)_bytes|node_vmstat_oom_kill
+        regex: node_memory_(MemTotal|MemAvailable|MemFree|Inactive_file|SwapTotal|SwapFree)_bytes|node_vmstat_oom_kill
         target_label: __tmp_keep
         replacement: "yes"
       # The real disk: read, written, how busy.
