@@ -3,7 +3,8 @@ kind: Kustomization
 resources:
   - ../../base
   - ingress.yaml
-# The home root's public certificate, so that Ascender trusts Keycloak's address:
+# The home root's public certificate, so that Ascender trusts Keycloak's address
+# and its database's backups trust Garage:
 # replace it if the root is ever made again. The name is fixed because the
 # Ascender resource names it.
 secretGenerator:
@@ -21,7 +22,10 @@ patches:
     patch: |-
       - op: replace
         path: /spec/configuration/endpointURL
-        value: http://pitufa.ra.mad:3900
+        value: https://pitufa.ra.mad:3443
+      - op: add
+        path: /spec/configuration/endpointCA
+        value: {name: ascender-ca, key: bundle-ca.crt}
   # The address people use. Ascender refuses a login sent from any other.
   - target:
       kind: Ascender

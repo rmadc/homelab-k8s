@@ -4,3 +4,13 @@ kind: Kustomization
 resources:
   - ingress.yaml
   - snapshot.yaml
+
+# The home root's public certificate, so that the nightly copy trusts Garage:
+# replace it if the root is ever made again.
+secretGenerator:
+  - name: vault-snapshot-ca
+    namespace: vault
+    files:
+      - bundle-ca.crt=cacerts.pem
+    options:
+      disableNameSuffixHash: true
