@@ -48,6 +48,8 @@ spec:
                 # Memory advice is the highest it reached plus this, as the App resources
                 # dashboards work it out.
                 - --memory_buffer_percentage=10
+                # Never less than this many MB; krr's own minimum is 100.
+                - --mem-min=10
                 # Few questions at a time: Prometheus is small.
                 - --max-workers=3
                 # Written only at the end, so a failed run leaves the last report.
