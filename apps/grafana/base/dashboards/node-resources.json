@@ -206,7 +206,7 @@
         "spec": {
           "id": 3,
           "title": "Memory on $node: now, and if every container used something else",
-          "description": "Each % is of the memory of the node. At limit and At request count a container with none set at what it uses now; Unset says how many. Peak takes the highest of each container in the time range at the top right, as if all peaked at once.",
+          "description": "Each % is of the memory of the node. At limit and At request count a container with none set at what it uses now; Unset says how many. Peak takes the highest of each container in the time range at the top right, as if all peaked at once. Grey numbers include such a guess.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -311,7 +311,7 @@
                         "name": "prometheus"
                       },
                       "spec": {
-                        "expr": "count by (namespace) ((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))) or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))), \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\")",
+                        "expr": "label_replace(count by (namespace) ((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))) or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))), \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))), \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\"), \"grey_limit\", \"{\\\"color\\\":\\\"#a0a0a0\\\"}\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -377,7 +377,7 @@
                         "name": "prometheus"
                       },
                       "spec": {
-                        "expr": "count by (namespace) ((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))) or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))), \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\")",
+                        "expr": "label_replace(count by (namespace) ((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))) or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))), \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))), \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\"), \"grey_request\", \"{\\\"color\\\":\\\"#a0a0a0\\\"}\", \"\", \"\")",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -644,6 +644,10 @@
                       {
                         "id": "custom.width",
                         "value": 96
+                      },
+                      {
+                        "id": "custom.styleField",
+                        "value": "grey_limit"
                       }
                     ]
                   },
@@ -664,6 +668,10 @@
                       {
                         "id": "custom.width",
                         "value": 52
+                      },
+                      {
+                        "id": "custom.styleField",
+                        "value": "grey_limit"
                       }
                     ]
                   },
@@ -696,6 +704,10 @@
                       {
                         "id": "custom.width",
                         "value": 96
+                      },
+                      {
+                        "id": "custom.styleField",
+                        "value": "grey_request"
                       }
                     ]
                   },
@@ -716,6 +728,10 @@
                       {
                         "id": "custom.width",
                         "value": 52
+                      },
+                      {
+                        "id": "custom.styleField",
+                        "value": "grey_request"
                       }
                     ]
                   },
@@ -848,6 +864,30 @@
                       {
                         "id": "custom.filterable",
                         "value": false
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "grey_limit"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom.viz",
+                        "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "grey_request"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom.viz",
+                        "value": true
                       }
                     ]
                   }
