@@ -209,8 +209,8 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Open this app",
-                    "url": "/d/app-resources-one?var-app=${__value.raw}"
+                    "title": "Open this namespace",
+                    "url": "/d/app-resources-one?var-namespace=${__data.fields.ns}"
                   }
                 ]
               }
@@ -356,6 +356,20 @@
                 "value": "left"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ns"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true
+                }
+              }
+            ]
           }
         ]
       },
@@ -392,6 +406,16 @@
               "Value #F": 7,
               "Value #G": 8
             }
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "App",
+            "format": "regexp",
+            "regExp": "/(?<ns>[^\\/]+)\\//",
+            "replace": false,
+            "keepTime": false
           }
         }
       ]
@@ -507,8 +531,8 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Open this app",
-                    "url": "/d/app-resources-one?var-app=${__value.raw}"
+                    "title": "Open this namespace",
+                    "url": "/d/app-resources-one?var-namespace=${__data.fields.ns}"
                   }
                 ]
               }
@@ -659,6 +683,20 @@
                 "value": "left"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ns"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true
+                }
+              }
+            ]
           }
         ]
       },
@@ -691,6 +729,16 @@
               "Value #D": 5,
               "Value #E": 6
             }
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "App",
+            "format": "regexp",
+            "regExp": "/(?<ns>[^\\/]+)\\//",
+            "replace": false,
+            "keepTime": false
           }
         }
       ]
