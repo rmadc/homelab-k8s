@@ -33,11 +33,19 @@ for path in files:
     except ValueError as error:
         problems.append(f"{path.name}: not valid JSON: {error}")
         continue
-    if dashboard.get("uid"):
-        uids[dashboard["uid"]].append(path.name)
+    # Grafana's two formats: the newer one names the dashboard in metadata and
+    # keeps its panels in spec.elements, apart from the layout.
+    if "spec" in dashboard:
+        uid = dashboard.get("metadata", {}).get("name")
+        found = [e["spec"] for e in dashboard["spec"].get("elements", {}).values()]
+    else:
+        uid = dashboard.get("uid")
+        found = panels(dashboard.get("panels", []))
+    if uid:
+        uids[uid].append(path.name)
     else:
         problems.append(f"{path.name}: has no uid, so links to it would not survive a redeploy")
-    ids = collections.Counter(p.get("id") for p in panels(dashboard.get("panels", [])))
+    ids = collections.Counter(p.get("id") for p in found)
     for number, times in ids.items():
         if times > 1:
             problems.append(f"{path.name}: {times} panels have the id {number}")

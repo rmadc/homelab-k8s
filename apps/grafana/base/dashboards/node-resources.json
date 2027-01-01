@@ -1,683 +1,994 @@
 {
-  "uid": "node-resources",
-  "title": "Clusterfuck node resources",
-  "tags": [
-    "kubernetes"
-  ],
-  "timezone": "utc",
-  "schemaVersion": 39,
-  "version": 1,
-  "refresh": "5m",
-  "time": {
-    "from": "now-7d",
-    "to": "now"
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "node-resources"
   },
-  "templating": {
-    "list": [
+  "spec": {
+    "annotations": [
       {
-        "name": "node",
-        "type": "query",
-        "label": "Node",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "prometheus"
-        },
-        "query": "label_values(kube_node_status_allocatable, node)",
-        "definition": "label_values(kube_node_status_allocatable, node)",
-        "includeAll": true,
-        "multi": true,
-        "sort": 1,
-        "refresh": 2,
-        "current": {
-          "text": "All",
-          "value": "$__all"
-        }
-      }
-    ]
-  },
-  "panels": [
-    {
-      "id": 1,
-      "type": "row",
-      "title": " ",
-      "repeat": "node",
-      "collapsed": false,
-      "panels": [],
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 24,
-        "h": 1
-      }
-    },
-    {
-      "id": 4,
-      "type": "text",
-      "title": "",
-      "transparent": true,
-      "gridPos": {
-        "x": 0,
-        "y": 1,
-        "w": 24,
-        "h": 2
-      },
-      "options": {
-        "mode": "html",
-        "content": "<div style=\"font-size: 14px; font-weight: 800; margin-top: 24px\">$node</div>"
-      }
-    },
-    {
-      "id": 2,
-      "type": "timeseries",
-      "title": "Memory used on $node, by namespace",
-      "description": "Stacked: the top of the pile is what the machine really uses. The dashed line is all the memory it has.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 3,
-        "w": 24,
-        "h": 10
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))",
-          "refId": "A",
-          "legendFormat": "{{namespace}}",
-          "instant": false,
-          "range": true,
-          "format": "time_series"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "(max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))",
-          "refId": "B",
-          "legendFormat": "OS and k3s",
-          "instant": false,
-          "range": true,
-          "format": "time_series"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"})",
-          "refId": "C",
-          "legendFormat": "Node memory",
-          "instant": false,
-          "range": true,
-          "format": "time_series"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "min": 0,
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 60,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            }
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Node memory"
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana",
+            "version": "v0",
+            "datasource": {
+              "name": "-- Grafana --"
             },
-            "properties": [
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "mode": "none",
-                  "group": "B"
+            "spec": {}
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "builtIn": true,
+          "legacyOptions": {
+            "type": "dashboard"
+          }
+        }
+      }
+    ],
+    "cursorSync": "Off",
+    "editable": true,
+    "elements": {
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "Memory used on $node, by namespace",
+          "description": "Stacked: the top of the pile is what the machine really uses. The dashed line is all the memory it has.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "{{namespace}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "(max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "OS and k3s",
+                        "range": true
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"})",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "Node memory",
+                        "range": true
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "right"
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
                 }
               },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "min": 0,
+                  "custom": {
+                    "fillOpacity": 60,
+                    "lineWidth": 1,
+                    "showPoints": "never",
+                    "stacking": {
+                      "group": "A",
+                      "mode": "normal"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Node memory"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.stacking",
+                        "value": {
+                          "group": "B",
+                          "mode": "none"
+                        }
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.lineStyle",
+                        "value": {
+                          "dash": [
+                            10,
+                            8
+                          ],
+                          "fill": "dash"
+                        }
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "OS and k3s"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "#808080",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "Memory on $node: now, and if every container used something else",
+          "description": "Each % is of the memory of the node. At limit and At request count a container with none set at what it uses now; Unset says how many. Peak takes the highest of each container in the time range at the top right, as if all peaked at once.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "(sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "sum by (namespace) (((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "(sum by (namespace) (((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "D",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "count by (namespace) ((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))) or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))), \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\")",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "E",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "sum by (namespace) (((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "F",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "(sum by (namespace) (((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "G",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "count by (namespace) ((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))) or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))), \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\")",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "H",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "sum by (namespace) ((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "I",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "(sum by (namespace) ((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "J",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "sum by (namespace) ((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "K",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "(sum by (namespace) ((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "L",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "expr": "sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 2e+15, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + 1e+15, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 3e+15, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false
+                      }
+                    },
+                    "refId": "M",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "merge",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true
+                      },
+                      "indexByName": {
+                        "Value #A": 1,
+                        "Value #B": 2,
+                        "Value #C": 3,
+                        "Value #D": 4,
+                        "Value #E": 5,
+                        "Value #F": 6,
+                        "Value #G": 7,
+                        "Value #H": 8,
+                        "Value #I": 9,
+                        "Value #J": 10,
+                        "Value #K": 11,
+                        "Value #L": 12,
+                        "Value #M": 13,
+                        "namespace": 0
+                      },
+                      "renameByName": {
+                        "Value #A": "Now",
+                        "Value #B": "%",
+                        "Value #C": "At limit",
+                        "Value #D": "% ",
+                        "Value #E": "Unset ",
+                        "Value #F": "At request",
+                        "Value #G": "%  ",
+                        "Value #H": "Unset  ",
+                        "Value #I": "Peak +10%",
+                        "Value #J": "%   ",
+                        "Value #K": "Peak +15%",
+                        "Value #L": "%    ",
+                        "Value #M": "order",
+                        "namespace": "Namespace"
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "sort": [
+                        {
+                          "desc": true,
+                          "field": "order"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "showHeader": true
               },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    10,
-                    8
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "minWidth": 120
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Now"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 96
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "%"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 52
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "At limit"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 96
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "% "
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 52
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Unset "
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 56
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "At request"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 96
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "%  "
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 52
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Unset  "
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.width",
+                        "value": 56
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Peak +10%"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 96
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "%   "
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 52
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Peak +15%"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "bytes"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 96
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "%    "
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.width",
+                        "value": 52
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "order"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom.viz",
+                        "value": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "",
+            "spec": {
+              "options": {
+                "content": "<div style=\"font-size: 14px; font-weight: 800\">$node</div>",
+                "mode": "html"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          },
+          "transparent": true
+        }
+      }
+    },
+    "layout": {
+      "kind": "RowsLayout",
+      "spec": {
+        "rows": [
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "title": " ",
+              "collapse": false,
+              "repeat": {
+                "mode": "variable",
+                "value": "node"
+              },
+              "layout": {
+                "kind": "AutoGridLayout",
+                "spec": {
+                  "maxColumnCount": 1,
+                  "columnWidthMode": "standard",
+                  "rowHeightMode": "custom",
+                  "rowHeight": 320,
+                  "fitContent": true,
+                  "minHeightMode": "none",
+                  "items": [
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-4"
+                        },
+                        "fitContent": true
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-2"
+                        },
+                        "fitContent": true
+                      }
+                    },
+                    {
+                      "kind": "AutoGridLayoutItem",
+                      "spec": {
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-3"
+                        },
+                        "fitContent": true
+                      }
+                    }
                   ]
                 }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
               }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "OS and k3s"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#808080"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 3,
-      "type": "table",
-      "title": "Memory on $node: now, and if every container used something else",
-      "description": "Each % is of the memory of the node. At limit and At request count a container with none set at what it uses now; Unset says how many. Peak takes the highest of each container in the time range at the top right, as if all peaked at once.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 13,
-        "w": 24,
-        "h": 11
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
-          "refId": "A",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "(sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
-          "refId": "B",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (namespace) (((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
-          "refId": "C",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "(sum by (namespace) (((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
-          "refId": "D",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "count by (namespace) ((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))) or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_limits{resource=\"memory\"})))), \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\")",
-          "refId": "E",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (namespace) (((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
-          "refId": "F",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "(sum by (namespace) (((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})) or max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
-          "refId": "G",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "count by (namespace) ((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))) or label_replace(count((max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) unless (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}) * 0 + on (namespace, pod, container) group_left () max by (namespace, pod, container) (kube_pod_container_resource_requests{resource=\"memory\"})))), \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\")",
-          "refId": "H",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (namespace) ((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
-          "refId": "I",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "(sum by (namespace) ((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum((1.1 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
-          "refId": "J",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (namespace) ((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
-          "refId": "K",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "(sum by (namespace) ((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + 0, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum((1.15 * (max by (host, namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}[$__range])) and max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})))) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 0, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")) / scalar(max(node_memory_MemTotal_bytes{job=\"machines\",host=\"$node\"}))",
-          "refId": "L",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (namespace) (max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) or label_replace((max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 2e+15, \"namespace\", \"OS and k3s\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + 1e+15, \"namespace\", \"𝗔𝗹𝗹 𝗽𝗼𝗱𝘀\", \"\", \"\") or label_replace(sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"})) + (max(container_memory_working_set_bytes{job=\"kubelet\",host=\"$node\",id=\"/\"}) - sum(max by (host, namespace, pod, container) (container_memory_working_set_bytes{job=\"kubelet\",container!=\"\",host=\"$node\"}))) + 3e+15, \"namespace\", \"𝗪𝗵𝗼𝗹𝗲 𝗻𝗼𝗱𝗲\", \"\", \"\")",
-          "refId": "M",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "namespace": "Namespace",
-              "Value #A": "Now",
-              "Value #B": "%",
-              "Value #C": "At limit",
-              "Value #D": "% ",
-              "Value #E": "Unset ",
-              "Value #F": "At request",
-              "Value #G": "%  ",
-              "Value #H": "Unset  ",
-              "Value #I": "Peak +10%",
-              "Value #J": "%   ",
-              "Value #K": "Peak +15%",
-              "Value #L": "%    ",
-              "Value #M": "order"
-            },
-            "indexByName": {
-              "namespace": 0,
-              "Value #A": 1,
-              "Value #B": 2,
-              "Value #C": 3,
-              "Value #D": 4,
-              "Value #E": 5,
-              "Value #F": 6,
-              "Value #G": 7,
-              "Value #H": 8,
-              "Value #I": 9,
-              "Value #J": 10,
-              "Value #K": 11,
-              "Value #L": 12,
-              "Value #M": 13
             }
           }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "order",
-                "desc": true
-              }
-            ]
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "minWidth": 120
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Now"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "custom.width",
-                "value": 96
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "%"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "decimals",
-                "value": 0
-              },
-              {
-                "id": "custom.width",
-                "value": 52
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "At limit"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "custom.width",
-                "value": 96
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "% "
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "decimals",
-                "value": 0
-              },
-              {
-                "id": "custom.width",
-                "value": 52
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Unset "
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 56
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "At request"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "custom.width",
-                "value": 96
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "%  "
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "decimals",
-                "value": 0
-              },
-              {
-                "id": "custom.width",
-                "value": 52
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Unset  "
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 56
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Peak +10%"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "custom.width",
-                "value": 96
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "%   "
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "decimals",
-                "value": 0
-              },
-              {
-                "id": "custom.width",
-                "value": 52
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Peak +15%"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "custom.width",
-                "value": 96
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "%    "
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "decimals",
-                "value": 0
-              },
-              {
-                "id": "custom.width",
-                "value": 52
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "order"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom.viz",
-                "value": true
-              }
-            ]
-          }
         ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm"
+      }
+    },
+    "links": [],
+    "liveNow": false,
+    "preload": false,
+    "tags": [
+      "kubernetes"
+    ],
+    "timeSettings": {
+      "timezone": "utc",
+      "from": "now-7d",
+      "to": "now",
+      "autoRefresh": "5m",
+      "autoRefreshIntervals": [
+        "5s",
+        "10s",
+        "30s",
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "1d"
+      ],
+      "hideTimepicker": false,
+      "fiscalYearStartMonth": 0
+    },
+    "title": "Clusterfuck node resources",
+    "variables": [
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "node",
+          "current": {
+            "text": "All",
+            "value": "$__all"
+          },
+          "label": "Node",
+          "hide": "dontHide",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": false,
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": {
+              "name": "prometheus"
+            },
+            "spec": {
+              "__legacyStringValue": "label_values(kube_node_status_allocatable, node)"
+            }
+          },
+          "regex": "",
+          "sort": "alphabeticalAsc",
+          "definition": "label_values(kube_node_status_allocatable, node)",
+          "options": [],
+          "multi": true,
+          "includeAll": true,
+          "allowCustomValue": true
+        }
+      }
+    ],
+    "preferences": {
+      "layout": {
+        "kind": "GridLayout",
+        "spec": {
+          "items": []
+        }
       }
     }
-  ]
+  }
 }
