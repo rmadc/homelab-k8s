@@ -28,6 +28,6 @@ kubectl -n krr delete job krr-now
   its memory.
 - It does not count apps killed for using too much memory. It can, as an
   experiment, with `--use_oomkill_data`.
-- To look at any time: the dashboard "App resources" in Grafana. Click an app for
-  "Clusterfuck app resources": the same advice worked out from 1, 7, 14 and 30 days of
+- To look at any time: the dashboard "App resources" in Grafana. Click an app for its graph; "Clusterfuck app
+  resources" shows a whole namespace: the same advice worked out from 1, 7, 14 and 30 days of
   history, and how it has moved.
