@@ -981,7 +981,24 @@
                           "kind": "ElementReference",
                           "name": "panel-3"
                         },
-                        "fitContent": true
+                        "fitContent": true,
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingVariable",
+                                "spec": {
+                                  "variable": "tables",
+                                  "operator": "equals",
+                                  "value": "true"
+                                }
+                              }
+                            ]
+                          }
+                        }
                       }
                     }
                   ]
@@ -1050,6 +1067,18 @@
           "multi": true,
           "includeAll": true,
           "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "SwitchVariable",
+        "spec": {
+          "name": "tables",
+          "label": "Tables",
+          "current": "true",
+          "enabledValue": "true",
+          "disabledValue": "false",
+          "hide": "dontHide",
+          "skipUrlSync": false
         }
       }
     ],
