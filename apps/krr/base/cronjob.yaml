@@ -45,6 +45,9 @@ spec:
                 - krr.py
                 - simple
                 - --prometheus-url=http://prometheus.monitoring:9090
+                # Memory advice is the highest it reached plus this, as the App resources
+                # dashboards work it out.
+                - --memory_buffer_percentage=10
                 # Few questions at a time: Prometheus is small.
                 - --max-workers=3
                 # Written only at the end, so a failed run leaves the last report.
