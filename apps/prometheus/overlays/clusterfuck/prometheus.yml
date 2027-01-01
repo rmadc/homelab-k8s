@@ -233,7 +233,7 @@ scrape_configs:
 
   # Memory and CPU that each container really uses, from the kubelet on every
   # node. krr (apps/krr) reads these. A node offers thousands of numbers; two are
-  # kept.
+  # kept per container, plus a few totals.
   - job_name: kubelet
     scheme: https
     metrics_path: /metrics/cadvisor
@@ -254,6 +254,12 @@ scrape_configs:
       # runs outside Kubernetes, which the kubelet's reservation must cover.
       - source_labels: [__name__, id]
         regex: container_(memory_working_set_bytes|cpu_usage_seconds_total);/(kubepods(\.slice)?)?
+        target_label: __tmp_keep
+        replacement: "yes"
+      # k3s itself, with the containers' helpers: usually most of what runs
+      # outside the pods.
+      - source_labels: [__name__, id]
+        regex: container_memory_working_set_bytes;/system\.slice/k3s(-agent)?\.service
         target_label: __tmp_keep
         replacement: "yes"
       # Drop everything that no rule above marked.
