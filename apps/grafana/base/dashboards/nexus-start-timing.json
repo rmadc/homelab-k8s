@@ -62,6 +62,7 @@
       "description": "TIMING source: store or YouTube, per speaker, in the selected time range.",
       "datasource": {"type": "loki", "uid": "loki"},
       "gridPos": {"h": 7, "w": 8, "x": 0, "y": 9},
+      "options": {"zebraStriping": true},
       "targets": [
         {
           "refId": "A",

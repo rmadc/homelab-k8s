@@ -1,0 +1,94 @@
+# One Keycloak login for the apps that have none of their own. Traefik asks it
+# about every request to them (the middleware in the overlay); it forwards
+# nothing itself.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oauth2-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: oauth2-proxy
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: oauth2-proxy
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: oauth2-proxy
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+          args:
+            - --http-address=0.0.0.0:4180
+            - --provider=oidc
+            - --provider-ca-file=/etc/oauth2-proxy/cacerts.pem
+            - --client-id=oauth2-proxy
+            - --scope=openid profile email
+            - --code-challenge-method=S256
+            # Only the role admin gets in (homelab-terraform, keycloak/).
+            - --oidc-groups-claim=roles
+            - --allowed-group=admin
+            - --email-domain=*
+            # Nobody has a verified address: the realm sends no mail.
+            - --insecure-oidc-allow-unverified-email=true
+            - --upstream=static://202
+            - --reverse-proxy=true
+            - --skip-provider-button=true
+            - --cookie-secure=true
+            - --cookie-expire=12h
+          env:
+            # Both written by homelab-terraform (keycloak/apply.ps1).
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oauth2-proxy-oidc-secrets
+                  key: client-secret
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: oauth2-proxy-oidc-secrets
+                  key: cookie-secret
+          ports:
+            - name: http
+              containerPort: 4180
+          volumeMounts:
+            - name: ca
+              mountPath: /etc/oauth2-proxy
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+      volumes:
+        - name: ca
+          configMap:
+            name: oauth2-proxy-ca
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oauth2-proxy
+spec:
+  selector:
+    app.kubernetes.io/name: oauth2-proxy
+  ports:
+    - name: http
+      port: 4180
+      targetPort: http

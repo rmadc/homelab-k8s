@@ -1,0 +1,57 @@
+# Values for the official Goldilocks chart. See README.md.
+image:
+  repository: us-docker.pkg.dev/fairwinds-ops/oss/goldilocks
+  tag: v4.16.6
+  pullPolicy: IfNotPresent
+
+controller:
+  # Every namespace, without having to label each one.
+  flags:
+    on-by-default: true
+  # Goldilocks prefers a builder node, which has memory to spare.
+  affinity: &builder
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: builder
+                operator: In
+                values: ["true"]
+  resources: &small
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+  rbac:
+    enableArgoproj: false
+
+dashboard:
+  # It keeps nothing, so if its node dies another copy starts in a minute.
+  replicaCount: 1
+  flags:
+    on-by-default: true
+    # Prices come from the maker's servers, and nobody here pays by the hour.
+    enable-cost: false
+  affinity: *builder
+  resources: *small
+  rbac:
+    enableArgoproj: false
+
+# The Vertical Pod Autoscaler measures the apps and works out the advice. Only
+# that part: the two that would change running pods stay off.
+vpa:
+  enabled: true
+  updater:
+    enabled: false
+  admissionController:
+    enabled: false
+  recommender:
+    affinity: *builder
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        memory: 512Mi

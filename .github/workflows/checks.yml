@@ -39,3 +39,11 @@ jobs:
           sudo docker cp "$id":/bin/promtool /usr/local/bin/promtool
           docker rm "$id"
       - run: sh ci/prometheus.sh
+
+  # plain: Checks that every dashboard file can be loaded and gets deployed.
+  dashboards:
+    name: Dashboards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh ci/dashboards.sh

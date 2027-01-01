@@ -13,7 +13,7 @@ spec:
       labels:
         app.kubernetes.io/name: prometheus
     spec:
-      # Lets it ask Kubernetes for the list of nodes, and nothing else.
+      # Lets it ask for the list of nodes and read their metrics, nothing else.
       serviceAccountName: prometheus
       securityContext:
         runAsNonRoot: true

@@ -14,13 +14,32 @@ way the machine's firewall must let in every cluster node.
 ## Kubernetes objects
 
 `base/kube-state-metrics.yaml` reports what Kubernetes knows about its own
-objects: restarts, stuck pods, missing copies, volumes not bound. Prometheus
+objects: restarts, stuck pods, missing copies, volumes not bound,
+and what each container asks for. Prometheus
 keeps a short list of them, under the job `kubernetes`.
+
+## What containers use
+
+The kubelet on each node reports the memory and CPU of its containers. Prometheus
+keeps those two numbers per container, under the job `kubelet`, plus the node's
+total, the total of its pods, and the memory of k3s itself (service `k3s`, or
+`k3s-agent` on a worker). What a node uses outside Kubernetes:
+
+```
+container_memory_working_set_bytes{id="/"}
+  - on(host) container_memory_working_set_bytes{id=~"/kubepods(.slice)?"}
+```
+
+`process_exporter` on each node (homelab-ansible) splits the k3s service into
+`k3s`, `containerd` and `pod helpers`, under the job `k3s-processes`.
+
+How the k3s program uses its own memory comes from the kubelet's `/metrics`,
+under the job `k3s-runtime`: four numbers per node.
 
 ## Collect something new
 
-Only the metrics listed in `prometheus.yml` are kept, about 40 per machine and 10
-per program. Add a rule there to keep more. What was not kept cannot be recovered.
+Only the metrics listed in `prometheus.yml` are kept, about 40 per machine, 10
+per program and 2 per container. Add a rule there to keep more. What was not kept cannot be recovered.
 
 ## Look
 

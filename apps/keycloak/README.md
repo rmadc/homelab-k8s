@@ -20,8 +20,6 @@ password is made by the operator and lives in the Secret `keycloak-db-app`.
 kubectl -n keycloak get cluster.postgresql.cnpg.io keycloak-db
 ```
 
-(Plain `cluster` means Rancher's type of the same name.)
-
 ## Backups
 
 Every change is archived as it happens and a full copy is taken at 02:00, into
@@ -31,5 +29,6 @@ the bucket `keycloak-db-backups` of Garage on pitufa, kept for 30 days.
 kubectl -n keycloak get backups.postgresql.cnpg.io
 ```
 
-**Garage speaks plain HTTP**, so what is backed up crosses the network and
-rests on pitufa unencrypted. Put TLS in front of it before real accounts exist.
+They cross the network over HTTPS (port 3443; the Secret `keycloak-ca` holds the
+home root that Garage's certificate comes from). On pitufa's disk they rest
+unencrypted.

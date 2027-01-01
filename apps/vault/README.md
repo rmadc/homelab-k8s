@@ -1,7 +1,10 @@
 # Vault
 
-Secrets, and later the certificate authority.
-https://vault.clusterfuck.ra.mad
+Secrets and the certificate authority.
+https://vault.ra.mad (or https://vault.clusterfuck.ra.mad, always this one)
+
+If the cluster is gone, octopi can start a spare from the last copy:
+homelab-nixos, `docs/octopi-operations.md`.
 
 Registered by the root app from `clusters/clusterfuck/vault.yaml`.
 
@@ -78,12 +81,65 @@ kubectl -n vault exec vault-0 -- vault operator generate-root -decode=<encoded t
 
 After removing the line, reload the same way.
 
+## Secrets for apps
+
+External Secrets copies values from Vault into Kubernetes Secrets. One rule
+covers every app: the account `vault-reader` in a namespace may read
+`secret/apps/<namespace>` and what is under it, nothing else. Keep anything that
+is not an app's own outside `apps/`. Make the rule once per
+Vault, with a root token (your own login may not change policies):
+
+```powershell
+pwsh .\scripts\vault-app-secrets.ps1
+```
+
+After that a new app needs no administrator. Put its values at
+`secret/apps/<namespace>` with your own login, and give the app:
+
+- a ServiceAccount `vault-reader`;
+- a SecretStore: server `http://vault.vault.svc:8200`, path `secret`, version
+  `v2`, Kubernetes login with the role `app-secrets-read-role`, that account
+  and the audience `vault`;
+- an ExternalSecret naming the path and the Secret to write.
+
 ## Upgrades
 
 The chart does not restart the pod by itself. After an upgrade, delete
 `vault-0`, then unseal.
 
+## Backups
+
+Every night at 02:30 the job `vault-snapshot` copies the whole of Vault, still
+encrypted, to the bucket `vault-snapshot-bucket` of Garage on pitufa. Copies are
+kept for 30 days. Grafana warns when the last good one is over a day old.
+
+Once, in this order:
+
+1. homelab-ansible, `playbooks/site.yml` (tag `storage`): makes the bucket and its
+   key, and puts the key in the cluster.
+2. The job's own right to take snapshots, with a root token:
+
+   ```powershell
+   pwsh .\scripts\vault-snapshot-access.ps1
+   ```
+
+To take one now:
+
+```
+kubectl -n vault create job --from=cronjob/vault-snapshot vault-snapshot-now
+```
+
+## Restore
+
+Into this Vault, unsealed, or into a new one: initialise and unseal that with keys
+of its own, which stop working in step 2. `vault.snap` is a copy from the bucket.
+
+1. Log in with a root token, or for a new Vault the one it just printed.
+2. `vault operator raft snapshot restore -force vault.snap`
+3. Unseal with three of the keys from the day of the copy. The logins, root
+   tokens and secrets are also those of that day.
+
 ## Limits
 
-There are no backups. Longhorn's two copies are not one, so put no secret here
-that exists nowhere else.
+What changed since last night's copy is lost in a restore. The unseal keys are in
+no backup: without three of them no copy can be opened.

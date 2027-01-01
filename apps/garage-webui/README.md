@@ -8,18 +8,15 @@ gone.
 ## Its Secret
 
 Semaphore's `cluster` job (homelab-ansible, role garage) turns on Garage's admin
-API and writes the Secret: the admin token, and a login for the user `admin`. It
-makes the password up on the first run. Read it once and keep it in a password
-manager:
-
-```powershell
-ssh pitufa 'sudo cat /etc/garage/webui.password'
-```
+API and writes the Secret with the admin token. It also writes the page's old
+login, which is no longer used: the Keycloak login replaced it
+(`apps/oauth2-proxy`).
 
 Until the job has run, the pod waits in `CreateContainerConfigError`. After
-rebuilding the cluster, run the job again: the login stays the same.
+rebuilding the cluster, run the job again.
 
 ## Know
 
-- The page can change and delete anything in Garage.
+- The page can change and delete anything in Garage. It has no login of its own,
+  so a NetworkPolicy lets only Traefik reach it.
 - Traefik sends http on to https (homelab-ansible), with the home CA's certificate.

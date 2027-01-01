@@ -61,6 +61,11 @@ spec:
                   name: grafana-oidc-secrets
                   key: client-secret
                   optional: true
+            # Two preview features of Grafana: tables as tall as their rows
+            # (node-resources.json) and striped rows (every table). Without them the
+            # dashboards still work, with fixed heights and plain rows.
+            - name: GF_FEATURE_TOGGLES_ENABLE
+              value: grafana.dashboardsAutoHeightPanels,table.refreshNewFeatures
             - name: GF_USERS_DEFAULT_THEME
               value: light
             - name: GF_USERS_ALLOW_SIGN_UP
@@ -82,9 +87,9 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 256Mi
+              memory: 800Mi
             limits:
-              memory: 768Mi
+              memory: 1200Mi
           readinessProbe:
             httpGet:
               path: /api/health

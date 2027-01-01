@@ -1,0 +1,35 @@
+# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Goldilocks is the official chart with apps/goldilocks/values.yaml, plus the ingress in
+# apps/goldilocks/overlays/clusterfuck. See apps/goldilocks/README.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: goldilocks
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.fairwinds.com/stable
+      chart: goldilocks
+      targetRevision: 11.3.3
+      helm:
+        releaseName: goldilocks
+        # The chart's test pods are not part of the app.
+        skipTests: true
+        valueFiles:
+          - $values/apps/goldilocks/values.yaml
+    - repoURL: https://github.com/rmadc/homelab-k8s.git
+      targetRevision: main
+      ref: values
+      path: apps/goldilocks/overlays/clusterfuck
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: goldilocks
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # The autoscaler's object types are too big for a plain apply.
+      - ServerSideApply=true

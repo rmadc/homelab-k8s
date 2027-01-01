@@ -5,6 +5,16 @@ resources:
   - ../../base
   - ingress.yaml
 
+# The home root's public certificate, so that the page trusts Garage: replace it
+# if the root is ever made again.
+secretGenerator:
+  - name: garage-webui-ca
+    namespace: garage-webui
+    files:
+      - bundle-ca.crt=cacerts.pem
+    options:
+      disableNameSuffixHash: true
+
 # Where Garage is, which differs on every cluster.
 patches:
   - target:
@@ -13,7 +23,17 @@ patches:
     patch: |-
       - op: add
         path: /spec/template/spec/containers/0/env/-
-        value: {name: API_BASE_URL, value: "http://192.168.1.50:3903"}
+        value: {name: API_BASE_URL, value: "https://pitufa.ra.mad:3444"}
       - op: add
         path: /spec/template/spec/containers/0/env/-
-        value: {name: S3_ENDPOINT_URL, value: "http://192.168.1.50:3900"}
+        value: {name: S3_ENDPOINT_URL, value: "https://pitufa.ra.mad:3443"}
+      # Trust the home root too.
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: SSL_CERT_DIR, value: /etc/garage-ca}
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts
+        value: [{name: garage-ca, mountPath: /etc/garage-ca, readOnly: true}]
+      - op: add
+        path: /spec/template/spec/volumes
+        value: [{name: garage-ca, secret: {secretName: garage-webui-ca}}]

@@ -1,0 +1,679 @@
+{
+  "uid": "app-resources-one",
+  "title": "Clusterfuck app resources",
+  "tags": [
+    "kubernetes"
+  ],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "namespace",
+        "type": "query",
+        "label": "Namespace",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": "label_values(kube_pod_owner, namespace)",
+        "definition": "label_values(kube_pod_owner, namespace)",
+        "includeAll": false,
+        "multi": false,
+        "sort": 1,
+        "refresh": 2
+      },
+      {
+        "name": "item",
+        "type": "query",
+        "label": "Rows",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": "query_result(count by (item, shown) (label_join(label_replace(label_join(max by (namespace, pod, container) (last_over_time(container_memory_working_set_bytes{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[30d])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\"), \"workload\", \"$1\", \"app\", \"[^/]+/(.+)\"), \"shown\", \" › \", \"workload\", \"container\")))",
+        "definition": "query_result(count by (item, shown) (label_join(label_replace(label_join(max by (namespace, pod, container) (last_over_time(container_memory_working_set_bytes{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[30d])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\"), \"workload\", \"$1\", \"app\", \"[^/]+/(.+)\"), \"shown\", \" › \", \"workload\", \"container\")))",
+        "includeAll": true,
+        "multi": true,
+        "sort": 1,
+        "refresh": 2,
+        "regex": "/item=\"(?<value>[^\"]+)\",shown=\"(?<text>[^\"]+)\"/",
+        "hide": 2,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "$item",
+      "repeat": "item",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Memory",
+      "description": "Advice: the highest it reached, plus 10%. The busiest copy. Advice is worked out as krr does it, from as much history as its name says; a window longer than the history kept so far gives the same as all of it. Click a name below to show only that line, Ctrl+click to add or remove one.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 12,
+        "h": 7
+      },
+      "interval": "1m",
+      "maxDataPoints": 300,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(label_join((max by (namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[$__interval]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[5m]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\"))",
+          "refId": "A",
+          "legendFormat": "Used",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(label_join((max by (namespace, pod, container) (kube_pod_container_resource_requests{namespace=\"$namespace\",resource=\"memory\"})) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[5m]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\"))",
+          "refId": "B",
+          "legendFormat": "Asks for",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(label_join((max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace=\"$namespace\",resource=\"memory\"})) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[5m]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\"))",
+          "refId": "C",
+          "legendFormat": "Limit",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1.1 * max(label_join((max by (namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[1d]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\")), 10 * 1024 * 1024)",
+          "refId": "D",
+          "legendFormat": "Advice, from 1d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1.1 * max(label_join((max by (namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[7d]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\")), 10 * 1024 * 1024)",
+          "refId": "E",
+          "legendFormat": "Advice, from 7d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1.1 * max(label_join((max by (namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[14d]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\")), 10 * 1024 * 1024)",
+          "refId": "F",
+          "legendFormat": "Advice, from 14d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1.1 * max(label_join((max by (namespace, pod, container) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[30d]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\")), 10 * 1024 * 1024)",
+          "refId": "G",
+          "legendFormat": "Advice, from 30d",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Asks for"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    8
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Asks for"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Limit"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot",
+                  "dash": [
+                    0,
+                    8
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Limit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Advice, from 1d"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Advice, from 7d"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Advice, from 14d"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Advice, from 30d"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "__systemRef": "hideSeriesFrom",
+            "matcher": {
+              "id": "byNames",
+              "options": {
+                "mode": "exclude",
+                "names": [
+                  "Used",
+                  "Asks for",
+                  "Limit",
+                  "Advice, from 14d"
+                ],
+                "prefix": "All except:",
+                "readOnly": true
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "CPU",
+      "description": "In thousandths of a core. Advice: what it stayed under 95% of the time. The busiest copy. Advice is worked out as krr does it, from as much history as its name says; a window longer than the history kept so far gives the same as all of it. Click a name below to show only that line, Ctrl+click to add or remove one.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 12,
+        "h": 7
+      },
+      "interval": "1m",
+      "maxDataPoints": 300,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1000 * max(label_join((max by (namespace, pod, container) (max_over_time(rate(container_cpu_usage_seconds_total{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[75s])[$__interval:75s]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[5m]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\"))",
+          "refId": "A",
+          "legendFormat": "Used",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1000 * max(label_join((max by (namespace, pod, container) (kube_pod_container_resource_requests{namespace=\"$namespace\",resource=\"cpu\"})) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[5m]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\"))",
+          "refId": "B",
+          "legendFormat": "Asks for",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1000 * max(label_join((max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace=\"$namespace\",resource=\"cpu\"})) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[5m]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\"))",
+          "refId": "C",
+          "legendFormat": "Limit",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1000 * max(label_join((max by (namespace, pod, container) (quantile_over_time(0.95, (max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[75s])))[1d:75s]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\")), 10)",
+          "refId": "D",
+          "legendFormat": "Advice, from 1d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1000 * max(label_join((max by (namespace, pod, container) (quantile_over_time(0.95, (max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[75s])))[7d:75s]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\")), 10)",
+          "refId": "E",
+          "legendFormat": "Advice, from 7d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1000 * max(label_join((max by (namespace, pod, container) (quantile_over_time(0.95, (max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[75s])))[14d:75s]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\")), 10)",
+          "refId": "F",
+          "legendFormat": "Advice, from 14d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1000 * max(label_join((max by (namespace, pod, container) (quantile_over_time(0.95, (max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",namespace=\"$namespace\",container!=\"\"}[75s])))[30d:75s]))) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) (label_replace(label_replace(label_join(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\"), \"app\", \"$1\", \"app\", \"(.+)-[0-9]{8,}\"), \"app\", \"${1}/no owner\", \"app\", \"([^/]+)/(<none>)?\") or label_replace(last_over_time(kube_pod_owner{namespace=\"$namespace\",owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner{namespace=\"$namespace\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))), \"item\", \"/\", \"app\", \"container\") and on (item) label_replace(vector(1), \"item\", \"$item\", \"\", \"\")), 10)",
+          "refId": "G",
+          "legendFormat": "Advice, from 30d",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Used"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Asks for"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    8
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Asks for"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Limit"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot",
+                  "dash": [
+                    0,
+                    8
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Limit"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Advice, from 1d"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Advice, from 7d"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Advice, from 14d"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Advice, from 30d"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "__systemRef": "hideSeriesFrom",
+            "matcher": {
+              "id": "byNames",
+              "options": {
+                "mode": "exclude",
+                "names": [
+                  "Used",
+                  "Asks for",
+                  "Limit",
+                  "Advice, from 14d"
+                ],
+                "prefix": "All except:",
+                "readOnly": true
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": false,
+                  "tooltip": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

@@ -4,6 +4,10 @@ kind: Ingress
 metadata:
   name: homepage
   namespace: homepage
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: oauth2-proxy-oauth2-proxy-auth@kubernetescrd
 spec:
   rules:
     - host: homepage.clusterfuck.ra.mad

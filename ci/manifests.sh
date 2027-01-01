@@ -11,6 +11,19 @@ git ls-files -- "apps/*/overlays/*/kustomization.yaml" | while read -r file; do
 ---
 $(awk '/^ *registry: /{g=$2} /^ *repository: /{r=$2} /^ *tag: /{print "image: " g "/" r ":" $2} /^ *image: ghcr/{print "image: " $NF}' "$app/values.yaml")"
   fi
+  # An ordinary apply keeps a copy of the object in an annotation of at most
+  # 262144 bytes, so a larger ConfigMap has to be applied server-side.
+  printf '%s\n' "$rendered" | LC_ALL=C awk '
+    function close_doc() {
+      if (configmap && size > 262144 && !server_side) { print "too large for an ordinary apply, needs ServerSideApply=true: " name; bad = 1 }
+      configmap = 0; size = 0; server_side = 0; name = ""
+    }
+    /^---$/ { close_doc(); next }
+    { size += length($0) + 1 }
+    /^kind: ConfigMap$/ { configmap = 1 }
+    /^  name: / && name == "" { name = $2 }
+    /argocd.argoproj.io\/sync-options: .*ServerSideApply=true/ { server_side = 1 }
+    END { close_doc(); exit bad }'
   # Where an app has a "prepull" DaemonSet, it must list the same images as the
   # app itself, including ones named inside configuration (Jenkins agents).
   printf '%s\n' "$rendered" | awk '

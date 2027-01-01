@@ -1,0 +1,31 @@
+# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD keeps the cluster in line with apps/ascender/overlays/clusterfuck.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ascender
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/rmadc/homelab-k8s.git
+    targetRevision: main
+    path: apps/ascender/overlays/clusterfuck
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ascender
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # Its types only exist once the operators are in.
+      - SkipDryRunOnMissingResource=true
+      # The operator's type definitions are too large for a client-side apply.
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
