@@ -516,20 +516,20 @@
                         "Time": true
                       },
                       "indexByName": {
+                        "namespace": 0,
                         "Value #A": 1,
                         "Value #B": 2,
-                        "Value #C": 3,
-                        "Value #D": 4,
-                        "Value #E": 5,
-                        "Value #F": 6,
-                        "Value #G": 7,
-                        "Value #H": 8,
-                        "Value #I": 9,
-                        "Value #J": 10,
-                        "Value #K": 11,
-                        "Value #L": 12,
-                        "Value #M": 13,
-                        "namespace": 0,
+                        "Value #F": 3,
+                        "Value #G": 4,
+                        "Value #H": 5,
+                        "Value #I": 6,
+                        "Value #J": 7,
+                        "Value #K": 8,
+                        "Value #L": 9,
+                        "Value #M": 10,
+                        "Value #C": 11,
+                        "Value #D": 12,
+                        "Value #E": 13,
                         "pad": 14
                       },
                       "renameByName": {
@@ -577,7 +577,8 @@
             "spec": {
               "options": {
                 "cellHeight": "sm",
-                "showHeader": true
+                "showHeader": true,
+                "zebraStriping": true
               },
               "fieldConfig": {
                 "defaults": {

@@ -214,7 +214,8 @@
             "displayName": "Peak",
             "desc": true
           }
-        ]
+        ],
+        "zebraStriping": true
       },
       "fieldConfig": {
         "defaults": {
@@ -890,7 +891,8 @@
             "displayName": "Usually up to",
             "desc": true
           }
-        ]
+        ],
+        "zebraStriping": true
       },
       "fieldConfig": {
         "defaults": {
