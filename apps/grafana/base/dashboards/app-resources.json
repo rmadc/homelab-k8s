@@ -29,6 +29,22 @@
         "multi": false,
         "sort": 1,
         "refresh": 2
+      },
+      {
+        "name": "container",
+        "type": "query",
+        "label": "Container",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": "query_result(count by (container) (last_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}[30d]) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))))",
+        "definition": "query_result(count by (container) (last_over_time(container_memory_working_set_bytes{job=\"kubelet\",container!=\"\"}[30d]) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))))",
+        "regex": "/container=\"([^\"]+)\"/",
+        "includeAll": false,
+        "multi": false,
+        "sort": 1,
+        "refresh": 2
       }
     ]
   },
@@ -1113,6 +1129,244 @@
           }
         }
       ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Memory it should ask for: $app, $container",
+      "description": "The highest it reached in the window, plus 15%. One line for each window of history, worked out as krr does it; a window longer than the history kept so far gives the same as all of it. Pick app and container at the top; click a line's name to see it alone.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 12,
+        "h": 11
+      },
+      "interval": "1h",
+      "maxDataPoints": 200,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1.15 * max(max by (namespace, pod) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container=\"$container\"}[1d])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))), 100 * 1024 * 1024)",
+          "refId": "A",
+          "legendFormat": "from 1d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1.15 * max(max by (namespace, pod) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container=\"$container\"}[7d])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))), 100 * 1024 * 1024)",
+          "refId": "B",
+          "legendFormat": "from 7d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1.15 * max(max by (namespace, pod) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container=\"$container\"}[14d])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))), 100 * 1024 * 1024)",
+          "refId": "C",
+          "legendFormat": "from 14d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1.15 * max(max by (namespace, pod) (max_over_time(container_memory_working_set_bytes{job=\"kubelet\",container=\"$container\"}[30d])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))), 100 * 1024 * 1024)",
+          "refId": "D",
+          "legendFormat": "from 30d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(max by (namespace, pod) (kube_pod_container_resource_requests{resource=\"memory\",container=\"$container\"}) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[5m]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[5m]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\")))",
+          "refId": "E",
+          "legendFormat": "Asks for now",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Asks for now"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    8
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "CPU it should ask for: $app, $container",
+      "description": "In thousandths of a core: what it stayed under 95% of the window. One line for each window of history, worked out as krr does it; a window longer than the history kept so far gives the same as all of it. Pick app and container at the top; click a line's name to see it alone.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 12,
+        "h": 11
+      },
+      "interval": "1h",
+      "maxDataPoints": 200,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1000 * max(max by (namespace, pod) (quantile_over_time(0.95, (max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",container=\"$container\"}[75s])))[1d:75s])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))), 10)",
+          "refId": "A",
+          "legendFormat": "from 1d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1000 * max(max by (namespace, pod) (quantile_over_time(0.95, (max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",container=\"$container\"}[75s])))[7d:75s])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))), 10)",
+          "refId": "B",
+          "legendFormat": "from 7d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1000 * max(max by (namespace, pod) (quantile_over_time(0.95, (max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",container=\"$container\"}[75s])))[14d:75s])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))), 10)",
+          "refId": "C",
+          "legendFormat": "from 14d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_min(1000 * max(max by (namespace, pod) (quantile_over_time(0.95, (max by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",container=\"$container\"}[75s])))[30d:75s])) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[30d]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[30d]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[30d]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\"))), 10)",
+          "refId": "D",
+          "legendFormat": "from 30d",
+          "instant": false,
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1000 * max(max by (namespace, pod) (kube_pod_container_resource_requests{resource=\"cpu\",container=\"$container\"}) * on (namespace, pod) group_left (app) (max by (namespace, pod, app) ((label_join(last_over_time(kube_pod_owner{owner_kind!=\"ReplicaSet\"}[5m]), \"app\", \"/\", \"namespace\", \"owner_name\") or label_replace(last_over_time(kube_pod_owner{owner_kind=\"ReplicaSet\"}[5m]), \"replicaset\", \"$1\", \"owner_name\", \"(.+)\") * on (namespace, replicaset) group_left (app) max by (namespace, replicaset, app) (label_join(last_over_time(kube_replicaset_owner[5m]), \"app\", \"/\", \"namespace\", \"owner_name\")))) and on (app) label_replace(vector(1), \"app\", \"$app\", \"\", \"\")))",
+          "refId": "E",
+          "legendFormat": "Asks for now",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Asks for now"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    8
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     }
   ]
 }
