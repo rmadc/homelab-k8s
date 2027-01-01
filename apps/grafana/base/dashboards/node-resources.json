@@ -934,38 +934,6 @@
             }
           }
         }
-      },
-      "panel-4": {
-        "kind": "Panel",
-        "spec": {
-          "id": 4,
-          "title": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "text",
-            "version": "",
-            "spec": {
-              "options": {
-                "content": "<div style=\"font-size: 14px; font-weight: 800\">$node</div>",
-                "mode": "html"
-              },
-              "fieldConfig": {
-                "defaults": {},
-                "overrides": []
-              }
-            }
-          },
-          "transparent": true
-        }
       }
     },
     "layout": {
@@ -991,16 +959,6 @@
                   "fitContent": true,
                   "minHeightMode": "none",
                   "items": [
-                    {
-                      "kind": "AutoGridLayoutItem",
-                      "spec": {
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-4"
-                        },
-                        "fitContent": true
-                      }
-                    },
                     {
                       "kind": "AutoGridLayoutItem",
                       "spec": {
