@@ -22,7 +22,8 @@ keeps a short list of them, under the job `kubernetes`.
 
 The kubelet on each node reports the memory and CPU of its containers. Prometheus
 keeps those two numbers per container, under the job `kubelet`, plus the node's
-total and the total of its pods. What a node uses outside Kubernetes:
+total, the total of its pods, and the memory of k3s itself (service `k3s`, or
+`k3s-agent` on a worker). What a node uses outside Kubernetes:
 
 ```
 container_memory_working_set_bytes{id="/"}
