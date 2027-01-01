@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust the home root certificate</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; }
+  code { word-break: break-all; }
+  a.get { display: block; padding: 1rem; text-align: center; border: 2px solid; border-radius: .5rem; }
+</style>
+<h1>Ra Home Root CA</h1>
+<p><a class="get" href="root.crt">Download the certificate</a></p>
+
+<h2>Check it first</h2>
+<p>Before trusting it, compare the SHA-256 fingerprint your device shows with the
+one on your PC's copy. This page cannot vouch for itself.</p>
+<p><code>B5:00:AA:2E:0B:F3:DB:B2:BE:B2:E5:73:57:4C:90:9F:61:23:28:9D:16:4E:55:4F:69:76:1C:1F:90:D5:8D:53</code></p>
+
+<h2>Android</h2>
+<p>Settings, search "CA certificate", Install a certificate, CA certificate, pick
+the downloaded file. Some apps ignore certificates you add yourself.</p>
+
+<h2>iPhone and iPad</h2>
+<p>Download with Safari. Settings, Profile Downloaded, Install. Then General,
+About, Certificate Trust Settings, and switch it on.</p>
+
+<h2>Windows</h2>
+<p><code>certutil -user -addstore Root root.crt</code></p>
+</html>
