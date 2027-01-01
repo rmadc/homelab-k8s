@@ -32,6 +32,12 @@ before Ascender can use it.
 When Keycloak is down: user `admin`. The password is in Vault,
 `secret/apps/ascender`, `admin-password`.
 
+## Light theme
+
+Every theme Ascender ships keeps the side bar dark. For a fully light page pick
+`White` in the palette menu, once; your account remembers it. The login page
+stays as it was.
+
 ## Parts
 
 | Part | Made by |

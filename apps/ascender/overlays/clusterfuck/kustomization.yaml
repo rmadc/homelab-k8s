@@ -77,3 +77,17 @@ patches:
         value:
           setting: SOCIAL_AUTH_REDIRECT_IS_HTTPS
           value: "True"
+
+      # A fully light theme, "White" in the palette menu: every theme Ascender
+      # ships keeps the side bar dark. The rule is empty on purpose, so that no
+      # styling of Ascender's applies and plain PatternFly light is what is left.
+      - op: add
+        path: /spec/extra_settings/-
+        value:
+          setting: CUSTOM_THEME
+          value: "'html[data-theme=\"custom\"] {}'"
+      - op: add
+        path: /spec/extra_settings/-
+        value:
+          setting: CUSTOM_THEME_NAME
+          value: "'White'"
