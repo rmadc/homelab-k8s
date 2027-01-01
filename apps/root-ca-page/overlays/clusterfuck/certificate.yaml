@@ -1,0 +1,14 @@
+# The shared wildcard only covers clusterfuck.ra.mad, so this name has its own.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: root-ca-page
+spec:
+  secretName: root-ca-page-tls
+  dnsNames:
+    - root.ra.mad
+  duration: 2160h
+  renewBefore: 720h
+  issuerRef:
+    kind: ClusterIssuer
+    name: home

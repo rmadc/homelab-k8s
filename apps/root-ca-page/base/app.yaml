@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: root-ca-page
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: root-ca-page
+  template:
+    metadata:
+      labels:
+        app: root-ca-page
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.31.7-alpine-slim
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: site
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: site
+          configMap:
+            name: root-ca-page-site
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: root-ca-page
+spec:
+  selector:
+    app: root-ca-page
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
