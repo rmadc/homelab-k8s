@@ -30,6 +30,9 @@ container_memory_working_set_bytes{id="/"}
   - on(host) container_memory_working_set_bytes{id=~"/kubepods(.slice)?"}
 ```
 
+`process_exporter` on each node (homelab-ansible) splits the k3s service into
+`k3s`, `containerd` and `pod helpers`, under the job `k3s-processes`.
+
 ## Collect something new
 
 Only the metrics listed in `prometheus.yml` are kept, about 40 per machine, 10
