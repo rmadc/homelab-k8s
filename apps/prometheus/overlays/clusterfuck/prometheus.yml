@@ -293,6 +293,24 @@ scrape_configs:
       - source_labels: [__meta_kubernetes_node_name]
         target_label: host
 
+  # How k3s's own program uses its memory, as Go reports it. The kubelet is part
+  # of that program, so its page of numbers speaks for all of k3s.
+  - job_name: k3s-runtime
+    scheme: https
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: go_memstats_(heap_inuse|heap_idle|heap_released|sys)_bytes
+        action: keep
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: host
+
   # Argo CD: the state of each app is in the labels of argocd_app_info.
   - job_name: argocd
     metric_relabel_configs:
