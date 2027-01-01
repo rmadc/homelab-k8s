@@ -10,6 +10,11 @@ resources:
 
 configMapGenerator:
   - name: grafana-dashboards
+    # Too large for an ordinary apply, which keeps a copy of the whole object in an
+    # annotation of at most 262144 bytes.
+    options:
+      annotations:
+        argocd.argoproj.io/sync-options: ServerSideApply=true
     files:
       - dashboards/app-resources.json
       - dashboards/app-resources-one.json
