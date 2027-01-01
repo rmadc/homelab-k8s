@@ -1,5 +1,6 @@
-# The Semaphore job "apply semaphore" gets a second AppRole of its own: it reads
-# the keys that reach every node, which "apply keycloak" must never do.
+# The jobs "apply semaphore" and "apply ascender" each get an AppRole of their
+# own: they read the keys that reach every node, which "apply keycloak" must
+# never do.
 #
 # Once per Vault: gives the Semaphore job "apply keycloak" (homelab-terraform,
 # semaphore/) a login of its own, an AppRole, that may read Terraform's Keycloak
@@ -62,27 +63,24 @@ fi
 '@
 $result = Invoke-Vault "rotate=$rotation`n$script"
 
-# The second job's login. "patch" keeps the other fields of the entry.
-$second = @'
-vault policy write semaphore-apply-semaphore-policy - >/dev/null <<'HCL'
-path "secret/data/homelab-terraform/state" {
-  capabilities = ["read"]
+# The other jobs, each with a login of its own. Their entry is named after the
+# job, and "patch" keeps the other fields of it.
+$others = [ordered]@{
+    'apply-semaphore' = 'homelab-terraform/state', 'homelab-terraform/semaphore', 'homelab-terraform/apply-semaphore',
+                        'homelab-terraform/apply-ascender', 'homelab-terraform/ansible-runner-keys'
+    'apply-ascender'  = 'homelab-terraform/state', 'homelab-terraform/ansible-runner-keys', 'apps/ascender'
 }
-path "secret/data/homelab-terraform/semaphore" {
-  capabilities = ["read"]
-}
-path "secret/data/homelab-terraform/apply-semaphore" {
-  capabilities = ["read"]
-}
-path "secret/data/homelab-terraform/ansible-runner-keys" {
-  capabilities = ["read"]
-}
+foreach ($job in $others.Keys) {
+    $paths = $others[$job] | ForEach-Object { "path `"secret/data/$_`" {`n  capabilities = [`"read`"]`n}" }
+    $text = @'
+vault policy write semaphore-@job@-policy - >/dev/null <<'HCL'
+@paths@
 HCL
-role=auth/approle/role/semaphore-apply-semaphore-role
-vault write $role token_policies=semaphore-apply-semaphore-policy \
+role=auth/approle/role/semaphore-@job@-role
+vault write $role token_policies=semaphore-@job@-policy \
     token_ttl=20m token_max_ttl=1h secret_id_ttl=0 >/dev/null
 role_id=$(vault read -field=role_id $role/role-id)
-entry=homelab-terraform/apply-semaphore
+entry=homelab-terraform/@job@
 
 works=no
 if [ "$rotate" = no ]; then
@@ -97,17 +95,19 @@ else
 fi
 
 if [ $works = yes ]; then
-  echo kept-second
+  echo kept-other
 else
   secret_id=$(vault write -f -field=secret_id $role/secret-id)
   if vault kv get -mount=secret $entry >/dev/null 2>&1; then how=patch; else how=put; fi
   printf %s "$secret_id" | vault kv $how -mount=secret $entry \
       TF_VAR_vault_role_id="$role_id" TF_VAR_vault_role_secret_id=- >/dev/null
-  echo stored-second
+  echo stored-other
 fi
 '@
-$secondResult = Invoke-Vault "rotate=$rotation`n$second"
-if ($secondResult -contains 'stored-second') { Write-Host 'Stored a new login at secret/homelab-terraform/apply-semaphore. Apply homelab-terraform, semaphore/.' }
+    $text = $text.Replace('@job@', $job).Replace('@paths@', $paths -join "`n")
+    $answer = Invoke-Vault "rotate=$rotation`n$text"
+    if ($answer -contains 'stored-other') { Write-Host "Stored a new login at secret/homelab-terraform/$job. Apply homelab-terraform, semaphore/." }
+}
 
 if ($result -contains 'stored') { Write-Host 'Stored a new login at secret/homelab-terraform/semaphore. Apply homelab-terraform, semaphore/.' }
 else { Write-Host 'The stored login works. Nothing was replaced.' }
