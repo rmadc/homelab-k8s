@@ -18,6 +18,10 @@ pipeline {
         stage('Prometheus config') {
           steps { sh 'sh ci/prometheus.sh' }
         }
+        // plain: Checks that every dashboard file can be loaded and gets deployed.
+        stage('Dashboards') {
+          steps { sh 'sh ci/dashboards.sh' }
+        }
       }
     }
   }
