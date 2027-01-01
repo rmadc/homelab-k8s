@@ -33,6 +33,9 @@ container_memory_working_set_bytes{id="/"}
 `process_exporter` on each node (homelab-ansible) splits the k3s service into
 `k3s`, `containerd` and `pod helpers`, under the job `k3s-processes`.
 
+How the k3s program uses its own memory comes from the kubelet's `/metrics`,
+under the job `k3s-runtime`: four numbers per node.
+
 ## Collect something new
 
 Only the metrics listed in `prometheus.yml` are kept, about 40 per machine, 10
