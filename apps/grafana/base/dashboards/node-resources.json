@@ -971,7 +971,24 @@
                           "kind": "ElementReference",
                           "name": "panel-2"
                         },
-                        "fitContent": true
+                        "fitContent": true,
+                        "conditionalRendering": {
+                          "kind": "ConditionalRenderingGroup",
+                          "spec": {
+                            "visibility": "show",
+                            "condition": "and",
+                            "items": [
+                              {
+                                "kind": "ConditionalRenderingVariable",
+                                "spec": {
+                                  "variable": "graphs",
+                                  "operator": "equals",
+                                  "value": "true"
+                                }
+                              }
+                            ]
+                          }
+                        }
                       }
                     },
                     {
@@ -1067,6 +1084,18 @@
           "multi": true,
           "includeAll": true,
           "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "SwitchVariable",
+        "spec": {
+          "name": "graphs",
+          "label": "Graphs",
+          "current": "true",
+          "enabledValue": "true",
+          "disabledValue": "false",
+          "hide": "dontHide",
+          "skipUrlSync": false
         }
       },
       {
