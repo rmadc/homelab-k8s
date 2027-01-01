@@ -3,6 +3,15 @@ kind: Kustomization
 resources:
   - ../../base
   - ingress.yaml
+# The home root's public certificate, so that the database's backups can trust
+# Garage: replace it if the root is ever made again.
+secretGenerator:
+  - name: keycloak-ca
+    namespace: keycloak
+    files:
+      - bundle-ca.crt=cacerts.pem
+    options:
+      disableNameSuffixHash: true
 patches:
   # Where Garage is, which differs on every cluster.
   - target:
@@ -11,7 +20,10 @@ patches:
     patch: |-
       - op: replace
         path: /spec/configuration/endpointURL
-        value: http://pitufa.ra.mad:3900
+        value: https://pitufa.ra.mad:3443
+      - op: add
+        path: /spec/configuration/endpointCA
+        value: {name: keycloak-ca, key: bundle-ca.crt}
   # The address Keycloak gives out, which every app stores.
   - target:
       kind: Keycloak

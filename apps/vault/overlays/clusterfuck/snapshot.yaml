@@ -93,7 +93,10 @@ spec:
                 - name: RCLONE_CONFIG_GARAGE_PROVIDER
                   value: Other
                 - name: RCLONE_CONFIG_GARAGE_ENDPOINT
-                  value: http://192.168.1.50:3900
+                  value: https://pitufa.ra.mad:3443
+                # Garage's certificate is from the home root.
+                - name: RCLONE_CA_CERT
+                  value: /etc/garage-ca/bundle-ca.crt
                 # The bucket exists already, and the key may not make one.
                 - name: RCLONE_CONFIG_GARAGE_NO_CHECK_BUCKET
                   value: "true"
@@ -110,9 +113,15 @@ spec:
               volumeMounts:
                 - name: snapshot
                   mountPath: /snapshot
+                - name: garage-ca
+                  mountPath: /etc/garage-ca
+                  readOnly: true
               resources: *resources
               securityContext: *locked-down
           volumes:
+            - name: garage-ca
+              secret:
+                secretName: vault-snapshot-ca
             - name: snapshot
               emptyDir:
                 sizeLimit: 1Gi

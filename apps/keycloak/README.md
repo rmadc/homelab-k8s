@@ -29,5 +29,6 @@ the bucket `keycloak-db-backups` of Garage on pitufa, kept for 30 days.
 kubectl -n keycloak get backups.postgresql.cnpg.io
 ```
 
-**Garage speaks plain HTTP**, so what is backed up crosses the network and
-rests on pitufa unencrypted. Put TLS in front of it before real accounts exist.
+They cross the network over HTTPS (port 3443; the Secret `keycloak-ca` holds the
+home root that Garage's certificate comes from). On pitufa's disk they rest
+unencrypted.
