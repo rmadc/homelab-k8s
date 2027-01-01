@@ -40,6 +40,13 @@ controller:
         secretKeyRef:
           name: jenkins-oidc-secrets
           key: client-secret
+    # The portal's API token, made by homelab-terraform (keycloak/).
+    - name: BACKSTAGE_JENKINS_API_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: backstage-jenkins-api-token
+          key: token
+          optional: true
     - name: GITHUB_TOKEN
       valueFrom:
         secretKeyRef:
@@ -58,6 +65,29 @@ controller:
     startupProbe:
       periodSeconds: 2
       failureThreshold: 150
+
+  # Makes the account "portal", which nobody logs in as, and gives it the token
+  # above. It has no password and is not in Keycloak.
+  initScripts:
+    backstage-jenkins-api-token: |
+      // The developer portal's account and API token, from its Secret. No login of its own.
+      import hudson.model.User
+      import jenkins.security.ApiTokenProperty
+
+      def token = System.getenv('BACKSTAGE_JENKINS_API_TOKEN')
+      if (!token) {
+          println 'BACKSTAGE_JENKINS_API_TOKEN is not set: the portal gets no token.'
+          return
+      }
+      def user = User.getById('portal', true)
+      def property = user.getProperty(ApiTokenProperty)
+      if (property == null) {
+          property = new ApiTokenProperty()
+          user.addProperty(property)
+      }
+      property.tokenStore.tokenListSortedByName.findAll { it.name == 'portal' }.each { property.tokenStore.revokeToken(it.uuid) }
+      property.addFixedNewToken('portal', token)
+      user.save()
 
   # Agents connect over WebSocket, on the web port.
   agentListenerEnabled: false
@@ -114,8 +144,8 @@ controller:
                     name: admin
                     permissions:
                       - Overall/Administer
-                # The developer portal (homelab-backstage), a user in Keycloak.
-                # It may only look.
+                # The developer portal (homelab-backstage), made by the script in
+                # initScripts. It may only look.
                 - user:
                     name: portal
                     permissions:

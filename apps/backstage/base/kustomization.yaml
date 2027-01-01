@@ -5,6 +5,7 @@ namespace: backstage
 
 resources:
   - namespace.yaml
+  - secrets.yaml
   - pvc.yaml
   - deployment.yaml
   - prepull.yaml

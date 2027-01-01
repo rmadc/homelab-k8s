@@ -54,15 +54,15 @@ once; until they exist the pod stays in `CreateContainerConfigError`.
 People log in through Keycloak; members of `homelab-admins-group` are
 administrators. `admin`, with the password below, is the one local login, for
 when Keycloak is down. The client secret is `jenkins-oidc-secrets`, made by
-homelab-terraform (`keycloak/apply.ps1`).
+homelab-terraform (`keycloak/`, the Semaphore job `apply keycloak`).
 
-The developer portal calls Jenkins as `portal`, which may only look. It is a user
-in Keycloak and uses an API token:
+The developer portal calls as `portal`, which may only look, with an API token.
+It is not a Keycloak user. homelab-terraform (`keycloak/`) makes the token,
+External Secrets brings it here as `backstage-jenkins-api-token`, and a startup
+script makes the account and registers the token, so there is nothing to type. To
+change it, raise `backstage_jenkins_api_token_version` there, then restart Jenkins
+and the portal.
 
-1. In Keycloak, realm `home`, make the user `portal` with a password.
-2. Log in to Jenkins as `portal`, and make an API token on its account page.
-3. Put it in `~/.config/homelab-backstage.env` as `JENKINS_TOKEN`, run
-   `pwsh cluster-secrets.ps1 -Apply` in homelab-backstage, and restart the portal.
 `scripts/webhooks.ps1` adds `webhook-secret` and restarts Jenkins to read it.
 
 ```sh
