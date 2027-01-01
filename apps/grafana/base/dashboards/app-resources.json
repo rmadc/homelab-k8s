@@ -328,7 +328,8 @@
           "noValue": "-",
           "custom": {
             "align": "auto",
-            "filterable": true
+            "filterable": false,
+            "minWidth": 120
           }
         },
         "overrides": [
@@ -339,10 +340,6 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 290
-              },
-              {
                 "id": "links",
                 "value": [
                   {
@@ -350,6 +347,10 @@
                     "url": "/d/app-resources?var-mem_ns=${__data.fields.ns}&var-mem_app=${__value.raw}&var-mem_container=${__data.fields.Container}&${cpu_ns:queryparam}&${cpu_app:queryparam}&${cpu_container:queryparam}&${__url_time_range}"
                   }
                 ]
+              },
+              {
+                "id": "custom.filterable",
+                "value": true
               }
             ]
           },
@@ -360,8 +361,8 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 170
+                "id": "custom.filterable",
+                "value": true
               }
             ]
           },
@@ -377,7 +378,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 80
+                "value": 70
               }
             ]
           },
@@ -397,7 +398,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 115
+                "value": 100
               }
             ]
           },
@@ -406,7 +407,12 @@
               "id": "byName",
               "options": "Uses now"
             },
-            "properties": []
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
           },
           {
             "matcher": {
@@ -426,10 +432,6 @@
               "options": "Verdict"
             },
             "properties": [
-              {
-                "id": "custom.width",
-                "value": 135
-              },
               {
                 "id": "mappings",
                 "value": [
@@ -491,6 +493,14 @@
               {
                 "id": "custom.align",
                 "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              },
+              {
+                "id": "custom.filterable",
+                "value": true
               }
             ]
           },
@@ -501,10 +511,44 @@
             },
             "properties": [
               {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true
-                }
+                "id": "custom.hideFrom.viz",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peak"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Asks for"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Limit"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
               }
             ]
           }
@@ -960,7 +1004,8 @@
           "noValue": "-",
           "custom": {
             "align": "auto",
-            "filterable": true
+            "filterable": false,
+            "minWidth": 120
           }
         },
         "overrides": [
@@ -971,10 +1016,6 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 290
-              },
-              {
                 "id": "links",
                 "value": [
                   {
@@ -982,6 +1023,10 @@
                     "url": "/d/app-resources?var-cpu_ns=${__data.fields.ns}&var-cpu_app=${__value.raw}&var-cpu_container=${__data.fields.Container}&${mem_ns:queryparam}&${mem_app:queryparam}&${mem_container:queryparam}&${__url_time_range}"
                   }
                 ]
+              },
+              {
+                "id": "custom.filterable",
+                "value": true
               }
             ]
           },
@@ -992,8 +1037,8 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 170
+                "id": "custom.filterable",
+                "value": true
               }
             ]
           },
@@ -1029,7 +1074,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 115
+                "value": 100
               }
             ]
           },
@@ -1042,6 +1087,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 90
               }
             ]
           },
@@ -1054,6 +1103,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 110
               }
             ]
           },
@@ -1063,10 +1116,6 @@
               "options": "Verdict"
             },
             "properties": [
-              {
-                "id": "custom.width",
-                "value": 135
-              },
               {
                 "id": "mappings",
                 "value": [
@@ -1128,6 +1177,14 @@
               {
                 "id": "custom.align",
                 "value": "left"
+              },
+              {
+                "id": "custom.width",
+                "value": 135
+              },
+              {
+                "id": "custom.filterable",
+                "value": true
               }
             ]
           },
@@ -1138,10 +1195,20 @@
             },
             "properties": [
               {
-                "id": "custom.hideFrom",
-                "value": {
-                  "viz": true
-                }
+                "id": "custom.hideFrom.viz",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Asks for"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
               }
             ]
           }
