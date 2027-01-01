@@ -61,10 +61,11 @@ spec:
                   name: grafana-oidc-secrets
                   key: client-secret
                   optional: true
-            # Lets a table be as tall as its rows (node-resources.json). A preview
-            # feature of Grafana: without it those tables get a fixed height.
+            # Two preview features of Grafana: tables as tall as their rows
+            # (node-resources.json) and striped rows (every table). Without them the
+            # dashboards still work, with fixed heights and plain rows.
             - name: GF_FEATURE_TOGGLES_ENABLE
-              value: grafana.dashboardsAutoHeightPanels
+              value: grafana.dashboardsAutoHeightPanels,table.refreshNewFeatures
             - name: GF_USERS_DEFAULT_THEME
               value: light
             - name: GF_USERS_ALLOW_SIGN_UP
