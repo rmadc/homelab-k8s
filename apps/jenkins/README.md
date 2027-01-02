@@ -51,8 +51,18 @@ docker run --rm ghcr.io/rmadc/jenkins-controller:<tag> jenkins-plugin-cli \
 The repository is public, so the secrets live only in the cluster. Create them
 once; until they exist the pod stays in `CreateContainerConfigError`.
 
-The developer portal signs in as `portal`, which may only look. Its password is
-the key `portal-password`, added by `cluster-secrets.ps1` in homelab-backstage.
+People log in through Keycloak; members of `homelab-admins-group` are
+administrators. `admin`, with the password below, is the one local login, for
+when Keycloak is down. The client secret is `jenkins-oidc-secrets`, made by
+homelab-terraform (`keycloak/`, the Semaphore job `apply keycloak`).
+
+The developer portal calls as `portal`, which may only look, with an API token.
+It is not a Keycloak user. homelab-terraform (`keycloak/`) makes the token,
+External Secrets brings it here as `backstage-jenkins-api-token`, and a startup
+script makes the account and registers the token, so there is nothing to type. To
+change it, raise `backstage_jenkins_api_token_version` there, then restart Jenkins
+and the portal.
+
 `scripts/webhooks.ps1` adds `webhook-secret` and restarts Jenkins to read it.
 
 ```sh

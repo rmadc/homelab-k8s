@@ -34,6 +34,13 @@ spec:
             - secretRef:
                 name: backstage-secrets
           env:
+            # Wins over the same name in backstage-secrets.
+            - name: JENKINS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: backstage-jenkins-api-token
+                  key: token
+                  optional: true
             # Jenkins from inside the cluster. Links still use its public name.
             - name: APP_CONFIG_checks_jenkins_url
               value: http://jenkins.jenkins.svc.cluster.local:8080

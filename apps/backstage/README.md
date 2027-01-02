@@ -16,7 +16,8 @@ ran on pre, and merge. Argo CD applies it. Rolling back is reverting that commit
 
 `backstage-secrets` holds the tokens and `ghcr-pull` lets the node pull the
 private image. Both are made by `pwsh cluster-secrets.ps1 -Apply` in
-homelab-backstage.
+homelab-backstage. The Jenkins token is not among them: it comes from Vault, as
+the Secret `backstage-jenkins-api-token`.
 
 ## Data
 
