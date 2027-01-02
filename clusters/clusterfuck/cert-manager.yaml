@@ -16,6 +16,19 @@ spec:
       valuesObject:
         crds:
           enabled: true
+        # Each one's highest use in two weeks plus 10 percent (apps/krr, 1 January
+        # 2027). Requests only: going over kills nothing.
+        resources:
+          requests:
+            memory: 71Mi
+        cainjector:
+          resources:
+            requests:
+              memory: 102Mi
+        webhook:
+          resources:
+            requests:
+              memory: 34Mi
   destination:
     server: https://kubernetes.default.svc
     namespace: cert-manager
