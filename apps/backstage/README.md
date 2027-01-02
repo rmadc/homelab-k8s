@@ -1,8 +1,8 @@
 # Backstage
 
 The developer portal, reachable at `https://backstage.clusterfuck.ra.mad`. Its
-code and image come from the homelab-backstage repository. The certificate is
-Traefik's self-signed one, so the browser warns.
+code and image come from the homelab-backstage repository. Traefik serves a
+certificate from the home CA; devices need to trust that root.
 
 Sign-in is with GitHub, for the accounts that repository lists. The GitHub App
 needs the callback `https://backstage.clusterfuck.ra.mad/api/auth/github/handler/frame`.

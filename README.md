@@ -1,14 +1,15 @@
 # homelab-k8s
 
 Kubernetes manifests for the home lab. Argo CD watches this repository and
-applies what is in it. Nothing here is applied by hand.
+applies its registered applications. Bootstrap, secrets and recovery can need
+separate operator steps; each app describes its own prerequisites.
 
 The root application (`bootstrap/root.yaml`) watches `clusters/clusterfuck/`,
 so adding an app there is a merge. homelab-ansible installs Argo CD and applies
-the root; that is the only step from outside git.
+the root.
 
-Status: skeleton. Apps defined so far: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`, `backstage`, `cloudflared`, `vault`, `cert-manager`, `certificates`, `homepage`, `grafana`, `loki`, `argocd` (its route only), `cloudnative-pg`, `plugin-barman-cloud`, `keycloak`, `polaris`, `krr`, `goldilocks`, `external-secrets`, `ascender`, `root-ca-page`. The plan, the order of work and the
-reasons are in the Nexus Audio repository, `docs/delivery-plan.md`.
+Apps include: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`, `backstage`, `cloudflared`, `vault`, `cert-manager`, `certificates`, `homepage`, `grafana`, `loki`, `argocd` (its route only), `cloudnative-pg`, `plugin-barman-cloud`, `keycloak`, `polaris`, `krr`, `goldilocks`, `external-secrets`, `ascender`, `root-ca-page`. The whole-lab plan and architecture are in the private `homelab` repository;
+application-specific instructions remain beside their configuration.
 
 ## Layout
 
@@ -24,9 +25,44 @@ clusters/
 platform/                shared pieces that apps depend on, added when needed
 ```
 
-Each Argo CD Application points at one path, for example
-`apps/jenkins/overlays/clusterfuck`. A change under another app's directory does not
-touch it. Manifests are plain Kubernetes YAML, built with Kustomize.
+An Argo CD Application points at its configuration, for example
+`apps/homepage/overlays/clusterfuck`. Most local manifests use Kustomize; some
+applications also use Helm charts, such as Jenkins. See each Application in
+`clusters/clusterfuck/` for its sources.
+
+## Deliver a cluster application
+
+1. In a branch and worktree, add or change its configuration under `apps/`.
+   Follow the existing app's runbook for prerequisites such as secrets and
+   storage; those are not created merely by adding an Application file.
+2. For a new app, add an Argo CD Application under `clusters/clusterfuck/`
+   pointing at the appropriate configuration or chart. Existing apps already
+   have one there.
+3. Open a pull request, review the rendered changes and checks, then merge.
+   The root Application watches that directory on `main`; Argo CD registers the
+   new Application and its sync policy determines what it applies.
+4. Check the Application's sync and health and then verify the service itself.
+
+The root Application does **not** prune: removing or renaming an Application
+file alone does not unregister the old app. Plan removal explicitly. Machine
+and cluster bootstrap belongs to `homelab-ansible`, not this deployment path.
+
+## App access and short notes
+
+| App | Access and ownership |
+|---|---|
+| Headlamp | Read-only dashboard at `https://headlamp.clusterfuck.ra.mad`; registered by `clusters/clusterfuck/headlamp.yaml`. Create a 30-day viewer token with `kubectl -n headlamp create token headlamp-viewer --duration=720h`. |
+| Homepage | `https://homepage.clusterfuck.ra.mad` shows status without a login, so anyone on the LAN can see it. Cards are in `apps/homepage/base/config/services.yaml`; the root app registers `clusters/clusterfuck/homepage.yaml`. |
+| Longhorn UI | `https://longhorn.clusterfuck.ra.mad`, behind the Keycloak login in `apps/oauth2-proxy`. The root app registers `clusters/clusterfuck/longhorn-ui.yaml`; Longhorn itself is `clusters/clusterfuck/longhorn.yaml`. |
+
+Other app directories contain their own operating instructions where needed.
+
+The detailed runbooks live with their apps: [Ascender](apps/ascender/README.md),
+[Backstage](apps/backstage/README.md), [certificates](apps/certificates/README.md),
+[cloudflared](apps/cloudflared/README.md), [Garage web UI](apps/garage-webui/README.md),
+[Grafana](apps/grafana/README.md), [Jenkins](apps/jenkins/README.md),
+[Keycloak](apps/keycloak/README.md), [Loki](apps/loki/README.md),
+[Prometheus](apps/prometheus/README.md) and [Vault](apps/vault/README.md).
 
 ## Names
 
@@ -36,10 +72,11 @@ Manifests name no machine: ask for a node label such as `builder`.
 
 ## Rules
 
-- No secrets in this repository. It is public. Real secrets are added later
-  encrypted (Sealed Secrets or SOPS) or live only in the cluster.
-- Images are referenced by commit hash, never `latest`. A release is a change to
-  the `images:` entry in an overlay's `kustomization.yaml`.
-  (The Backstage portal works this way, and its merge is applied at once.)
+- No secrets in this public repository. Some apps receive secrets from Vault
+  through External Secrets; others need separate cluster bootstrap steps. See
+  the app runbook.
+- Keep image and chart references pinned. The Backstage portal releases by
+  changing the image tag in its overlay; other apps and charts declare their
+  versions in their own configuration.
 - `main` is protected. Changes arrive by pull request. Production apps are
   merged by hand; that merge is the decision, and Argo CD then applies it.
