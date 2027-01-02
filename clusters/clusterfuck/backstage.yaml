@@ -1,4 +1,4 @@
-# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD Application, registered by the root app (root.yaml).
 # Merging is the release: see apps/backstage/README.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application

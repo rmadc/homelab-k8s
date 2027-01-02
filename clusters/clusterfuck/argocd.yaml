@@ -1,5 +1,5 @@
-# Argo CD Application, registered by the root app (bootstrap/root.yaml).
-# Only the route to Argo CD itself. See apps/argocd/README.md.
+# Argo CD Application, registered by the root app (root.yaml).
+# Argo CD managing itself. See apps/argocd/README.md.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -16,5 +16,16 @@ spec:
     namespace: argocd
   syncPolicy:
     automated:
-      prune: true
+      # Never: it must not be able to remove parts of itself.
+      prune: false
       selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      # On a new cluster the secret's types exist only once the operator is in.
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

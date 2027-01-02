@@ -1,4 +1,4 @@
-# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD Application, registered by the root app (root.yaml).
 # Goldilocks is the official chart with apps/goldilocks/values.yaml, plus the ingress in
 # apps/goldilocks/overlays/clusterfuck. See apps/goldilocks/README.md.
 apiVersion: argoproj.io/v1alpha1

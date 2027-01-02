@@ -1,5 +1,5 @@
 # Argo CD's page and its command-line tool, both through Traefik with the default
-# certificate. The server speaks plain http (homelab-ansible, role argocd). The
+# certificate. The server speaks plain http (apps/argocd/base). The
 # tool talks gRPC, which needs h2c.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute

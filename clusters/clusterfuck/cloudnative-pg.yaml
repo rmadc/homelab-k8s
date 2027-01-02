@@ -1,4 +1,4 @@
-# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD Application, registered by the root app (root.yaml).
 # The operator that runs PostgreSQL databases, from the CloudNativePG chart.
 apiVersion: argoproj.io/v1alpha1
 kind: Application

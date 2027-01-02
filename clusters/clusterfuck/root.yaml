@@ -1,7 +1,6 @@
-# The one Application that is applied from outside git, by homelab-ansible
-# (playbooks/naked.yml) right after it installs Argo CD. It watches
-# clusters/clusterfuck/, so every Application file there is registered by
-# merging it.
+# The root Application. It watches this folder, so every Application file here
+# is registered by merging it, this one included. homelab-ansible (role argocd)
+# applies it once, to a cluster that does not have it.
 #
 # prune is off on purpose: deleting or renaming a file does not unregister the
 # app. Remove the Application yourself when you mean to.
