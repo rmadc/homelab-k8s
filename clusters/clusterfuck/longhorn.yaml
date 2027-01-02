@@ -21,6 +21,27 @@ spec:
           defaultClassReplicaCount: 2
         defaultSettings:
           defaultReplicaCount: 2
+          # Memory requests for the CSI containers, which Longhorn makes itself:
+          # two-week peak plus 10 percent, as krr advises (apps/krr). Requests
+          # only, despite the setting's name. A change restarts them.
+          systemManagedCSIComponentsResourceLimits: |
+            {"csi-attacher": {"requests": {"memory": "36Mi"}},
+             "csi-provisioner": {"requests": {"memory": "40Mi"}},
+             "csi-resizer": {"requests": {"memory": "28Mi"}},
+             "csi-snapshotter": {"requests": {"memory": "24Mi"}},
+             "longhorn-csi-plugin": {"requests": {"memory": "82Mi"}},
+             "node-driver-registrar": {"requests": {"memory": "34Mi"}},
+             "longhorn-liveness-probe": {"requests": {"memory": "38Mi"}}}
+        # The chart has no setting for longhorn-ui, the driver deployer, the
+        # engine images or the instance managers: those have no request.
+        longhornManager:
+          resources:
+            requests:
+              memory: 187Mi
+        longhornGlobalManager:
+          resources:
+            requests:
+              memory: 39Mi
         # Helm's upgrade check job does not work under Argo CD.
         preUpgradeChecker:
           jobEnabled: false
