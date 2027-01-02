@@ -1,4 +1,4 @@
-# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD Application, registered by the root app (root.yaml).
 # Polaris is the official chart with apps/polaris/values.yaml, plus the ingress in
 # apps/polaris/overlays/clusterfuck. See apps/polaris/README.md.
 apiVersion: argoproj.io/v1alpha1

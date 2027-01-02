@@ -1,4 +1,4 @@
-# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD Application, registered by the root app (root.yaml).
 # Jenkins is the official chart with apps/jenkins/values.yaml, plus what
 # apps/jenkins/overlays/clusterfuck adds (namespace, ingress, image pre-pull).
 apiVersion: argoproj.io/v1alpha1

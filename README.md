@@ -4,11 +4,11 @@ Kubernetes manifests for the home lab. Argo CD watches this repository and
 applies its registered applications. Bootstrap, secrets and recovery can need
 separate operator steps; each app describes its own prerequisites.
 
-The root application (`bootstrap/root.yaml`) watches `clusters/clusterfuck/`,
-so adding an app there is a merge. homelab-ansible installs Argo CD and applies
-the root.
+The root application (`clusters/clusterfuck/root.yaml`) watches its own folder,
+so adding an app there is a merge. homelab-ansible applies Argo CD and the root
+once, to a new cluster; after that Argo CD manages both.
 
-Apps include: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`, `backstage`, `cloudflared`, `vault`, `cert-manager`, `certificates`, `homepage`, `grafana`, `loki`, `argocd` (its route only), `cloudnative-pg`, `plugin-barman-cloud`, `keycloak`, `polaris`, `krr`, `goldilocks`, `external-secrets`, `ascender`, `root-ca-page`. The whole-lab plan and architecture are in the private `homelab` repository;
+Apps include: `jenkins`, `headlamp`, `longhorn`, `longhorn-ui`, `prometheus`, `backstage`, `cloudflared`, `vault`, `cert-manager`, `certificates`, `homepage`, `grafana`, `loki`, `argocd` (itself), `cloudnative-pg`, `plugin-barman-cloud`, `keycloak`, `polaris`, `krr`, `goldilocks`, `external-secrets`, `ascender`, `root-ca-page`. The whole-lab plan and architecture are in the private `homelab` repository;
 application-specific instructions remain beside their configuration.
 
 ## Layout
@@ -18,10 +18,9 @@ apps/
   <name>/                one directory per app
     base/                the manifests every environment shares
     overlays/<cluster>/  what differs on that cluster
-bootstrap/
-  root.yaml            the application that registers the others
 clusters/
-  clusterfuck/           Argo CD Applications for the one cluster there is so far
+  clusterfuck/           Argo CD Applications for the one cluster there is so far;
+                         root.yaml registers the others
 platform/                shared pieces that apps depend on, added when needed
 ```
 
@@ -77,6 +76,8 @@ Manifests name no machine: ask for a node label such as `builder`.
   the app runbook.
 - Keep image and chart references pinned. The Backstage portal releases by
   changing the image tag in its overlay; other apps and charts declare their
-  versions in their own configuration.
+  versions in their own configuration. This is an accepted exception to the rule
+  against versions in public repositories. It covers applications only, never
+  operating system versions.
 - `main` is protected. Changes arrive by pull request. Production apps are
   merged by hand; that merge is the decision, and Argo CD then applies it.

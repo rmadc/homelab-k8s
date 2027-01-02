@@ -1,4 +1,4 @@
-# Argo CD Application, registered by the root app (bootstrap/root.yaml).
+# Argo CD Application, registered by the root app (root.yaml).
 # Argo CD keeps the cluster in line with apps/garage-webui/overlays/clusterfuck.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
